@@ -137,7 +137,9 @@ cd runner && python -m plan_runner.office_star [--active-only] RUN_DIR...
   seria fingir que sabemos. A página 2D continua a ser a vista completa dos 110.
 - **Só envia o que mudou** e lembra-se dos agentes entre execuções (`.office-star-state.json`, só o dono lê). Um agente
   com erro de envio não pára os outros; os erros nunca incluem a chave.
-- **`--active-only`:** só mostra quem trabalha ou já entrou, em vez de 89 personagens parados.
+- **Usar `--active-only`:** o Star-Office-UI foi desenhado para poucos personagens e põe os parados todos na mesma sala:
+  com 89 ficam sobrepostos e ilegíveis. Com `--active-only` só aparece quem trabalha, e a vista fica clara (testado com 8).
+  Os nomes no ecrã são curtos (`id · IA`); a função e «agente IA» vão no detalhe.
 - **Licença:** o código do Star-Office-UI é MIT, mas as **imagens são só para uso não comercial** (pessoal e portfólio
   privado: serve; num produto, trocar as imagens). Por isso é opcional, e a página 2D, com avatares originais, é a vista
   de licença limpa.
@@ -148,4 +150,5 @@ cd runner && python -m plan_runner.office_star [--active-only] RUN_DIR...
   a correr: `python -m plan_runner.office_star --watch 30 RUN_DIR...`.
 - **Estado do teste:** testado a sério (2026-11-29) contra o backend real do Star-Office-UI (commit `f29c107`, de
   março de 2026): 89 agentes entraram, os estados mudaram (executing, researching, error) e o sinal de vida manteve-os
-  online. Não foi verificada a parte visual (a animação no navegador).
+  online. Também verificada a parte visual num navegador (capturas de ecrã): cada agente aparece na zona do seu estado.
+- **Cenário com cartazes de filmes:** o cenário do Star-Office-UI inclui cartazes de filmes de terceiros (por exemplo Matrix, Friends). Mais um motivo para uso só pessoal/não comercial; não publicar capturas num produto.

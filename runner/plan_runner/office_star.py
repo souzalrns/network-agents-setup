@@ -57,14 +57,14 @@ def agents_of(snapshot: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def label(agent: dict[str, Any]) -> str:
-    """Nome visível: função + agente IA (AI Act, art. 50: quem fala com o escritório sabe que é uma IA)."""
+    """Nome curto (o ecrã é pequeno) com «IA» (AI Act, art. 50); a função e o «agente IA» completo vão no detalhe."""
     short = agent["id"].split(".")[-1].removeprefix("mcp:")
-    return f"{agent['seat']} · {short} · agente IA"[:80]
+    return f"{short} · IA"[:28]
 
 
 def detail(agent: dict[str, Any]) -> str:
     step = f" · passo {agent['step_id']}" if agent.get("step_id") else ""
-    return f"{agent['dept']}{step}"[:120]
+    return f"{agent['seat']} ({agent['dept']}) · agente IA{step}"[:120]
 
 
 class StarBridge:

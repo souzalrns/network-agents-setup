@@ -34,7 +34,7 @@ def test_estados_traduzidos_e_untracked_nunca_enviado(tmp_path):
     rep = os_.StarBridge("http://h", "k", tmp_path / "s.json", f).sync(snap)
     assert [c[1]["state"] for c in f.calls] == ["executing", "researching", "syncing", "idle", "error"]
     assert rep["joined"] == 5 and rep["untracked_skipped"] == 1 and rep["errors"] == []
-    assert all("agente IA" in c[1]["name"] for c in f.calls)           # AI Act, art. 50
+    assert all(c[1]["name"].endswith("· IA") and "agente IA" in c[1]["detail"] for c in f.calls)   # AI Act, art. 50
 
 
 def test_entra_uma_vez_e_so_envia_quando_muda(tmp_path):
@@ -56,7 +56,7 @@ def test_active_only_ignora_idle_que_ainda_nao_entrou(tmp_path):
 
 def test_um_agente_com_erro_nao_para_os_outros_e_a_chave_nao_vaza(tmp_path):
     f = Fake()
-    f.fail_for = {"· a1 ·"}
+    f.fail_for = {"a1 ·"}
     rep = os_.StarBridge("http://h", "SEGREDO123", tmp_path / "s.json", f).sync(_snap(("a.a1", "working", None), ("a.a2", "working", None)))
     assert rep["joined"] == 1 and len(rep["errors"]) == 1
     assert "SEGREDO123" not in json.dumps(rep) and "SEGREDO123" not in (tmp_path / "s.json").read_text()
