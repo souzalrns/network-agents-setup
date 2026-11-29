@@ -81,3 +81,28 @@ def test_snapshot_real_do_repo_converte_sem_erro(tmp_path):
     f = Fake()
     rep = os_.StarBridge("http://h", "k", tmp_path / "s.json", f).sync(snapshot(Path(__file__).resolve().parents[2], []))
     assert rep["joined"] == 89 and rep["untracked_skipped"] == 21 and rep["errors"] == []   # 110 = 89 do runner + 21 só do MCP
+
+
+def test_sinal_de_vida_reenvia_o_que_nao_mudou_depois_do_intervalo(tmp_path):
+    f, t = Fake(), [1000.0]
+    b = os_.StarBridge("http://h", "k", tmp_path / "s.json", f)
+    snap = _snap(("a.w", "idle", None))
+    b.sync(snap, now=lambda: t[0])
+    t[0] += 60
+    assert b.sync(snap, now=lambda: t[0])["unchanged"] == 1          # ainda dentro dos 120 s
+    t[0] += 100
+    assert b.sync(snap, now=lambda: t[0])["pushed"] == 1             # passou o intervalo: sinal de vida
+    assert [c[0] for c in f.calls] == ["join-agent", "agent-push"]
+
+
+def test_servidor_que_perdeu_o_agente_faz_entrar_de_novo(tmp_path):
+    class Lost(Fake):
+        def __call__(self, url, body):
+            if url.endswith("agent-push"):
+                raise httpx.HTTPStatusError("x", request=httpx.Request("POST", url), response=httpx.Response(404))
+            return super().__call__(url, body)
+    f = Lost()
+    b = os_.StarBridge("http://h", "k", tmp_path / "s.json", f)
+    b.sync(_snap(("a.w", "idle", None)))
+    rep = b.sync(_snap(("a.w", "working", None)))
+    assert rep["joined"] == 1 and rep["errors"] == []
