@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -161,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {e}", file=sys.stderr)
         if not watch:
             break
-        time.sleep(watch)
+        threading.Event().wait(watch)   # pausa entre ciclos do --watch
     return 1 if rep["errors"] else 0
 
 
