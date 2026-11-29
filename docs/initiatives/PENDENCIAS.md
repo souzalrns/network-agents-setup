@@ -6,7 +6,7 @@
 >
 > **Contagens** (geradas: `cd runner && python -m plan_runner.pendencias --fix`; o CI falha se divergirem):
 > - **136 itens vivos** (§4): ABERTO 93, EM CURSO 15, BLOQUEADO 28;
-> - **155 linhas de histórico** (no histórico, §7): 133 fechadas, 22 obsoletas;
+> - **156 linhas de histórico** (no histórico, §7): 134 fechadas, 22 obsoletas;
 > - **44 contradições resolvidas** (no histórico, §8);
 > - **96 decisões** A/B/C: 96 tomadas (no histórico, §10) e **0 por decidir** (§10 abaixo).
 
@@ -341,7 +341,7 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 **Por estado:** ABERTO 93 · EM CURSO 15 · BLOQUEADO 28.
 **NÃO VERIFICADO (3):** S27, A22, T-003.
 
-## 7. Histórico (155 linhas: 133 FECHADO, 22 OBSOLETO)
+## 7. Histórico (156 linhas: 134 FECHADO, 22 OBSOLETO)
 
 Movido para [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md) (H-01, 2026-10-25).
 

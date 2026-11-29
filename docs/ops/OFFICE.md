@@ -112,3 +112,34 @@ python -m plan_runner.office --html ../pilots/office/index.html --label "Ensaio 
 Fora de âmbito (decisão de 2026-10-24): humanos fotorrealistas, multijogador, nomes humanos fictícios, voz na cloud e animação de trabalho que não existe.
 
 **Proposta para o OFFICE-A2 (NÃO aplicada; o SQL em produção é do maestro):** tabela `office_events` só com metadados (`id`, `run_id`, `type`, `at`, `step_id`, `agent_id`, `state`), RLS ligado e sem políticas para `anon`/`authenticated` (escreve o runner com a service role; a UI lê por um endpoint do servidor), e entrada na publicação do Realtime. O SQL final vai num ficheiro em `scripts/migrations/`, com query de controlo, no PR do OFFICE-A2.
+
+## 7. Escritório animado (OFFICE-STAR-1)
+
+A página 2D (§6) é estática. Para ver os agentes **animados**, a ponte `plan_runner.office_star` envia o estado de
+cada agente ao **Star-Office-UI** (`ringhyacinth/Star-Office-UI`), que já desenha personagens a mover-se por estado.
+Não desenhamos nada: lê o mesmo snapshot que a página 2D.
+
+```bash
+export STAR_OFFICE_URL=http://127.0.0.1:19000 STAR_OFFICE_JOIN_KEY=...   # a chave vem do ambiente, nunca da linha de comandos
+cd runner && python -m plan_runner.office_star [--active-only] RUN_DIR...
+```
+
+| Estado do escritório | No Star-Office-UI |
+|---|---|
+| a trabalhar | executing |
+| a pensar | researching |
+| precisa de ti | syncing |
+| à espera | idle |
+| erro | error |
+| sem telemetria | **não se envia** |
+
+- **Sem telemetria nunca é enviado:** o Star-Office-UI não tem "desconhecido"; mostrar os 21 agentes só do MCP parados
+  seria fingir que sabemos. A página 2D continua a ser a vista completa dos 110.
+- **Só envia o que mudou** e lembra-se dos agentes entre execuções (`.office-star-state.json`, só o dono lê). Um agente
+  com erro de envio não pára os outros; os erros nunca incluem a chave.
+- **`--active-only`:** só mostra quem trabalha ou já entrou, em vez de 89 personagens parados.
+- **Licença:** o código do Star-Office-UI é MIT, mas as **imagens são só para uso não comercial** (pessoal e portfólio
+  privado: serve; num produto, trocar as imagens). Por isso é opcional, e a página 2D, com avatares originais, é a vista
+  de licença limpa.
+- **Estado do teste:** verificado com um servidor falso (`runner/tests/test_office_star.py`). **Ainda não** foi testado
+  contra uma instância real do Star-Office-UI.
