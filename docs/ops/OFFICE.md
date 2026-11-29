@@ -141,5 +141,11 @@ cd runner && python -m plan_runner.office_star [--active-only] RUN_DIR...
 - **Licença:** o código do Star-Office-UI é MIT, mas as **imagens são só para uso não comercial** (pessoal e portfólio
   privado: serve; num produto, trocar as imagens). Por isso é opcional, e a página 2D, com avatares originais, é a vista
   de licença limpa.
-- **Estado do teste:** verificado com um servidor falso (`runner/tests/test_office_star.py`). **Ainda não** foi testado
-  contra uma instância real do Star-Office-UI.
+- **Chave com vagas para todos:** o Star-Office-UI limita cada chave a **3 agentes em simultâneo**. Para os 89, editar
+  `join-keys.json` do Star-Office-UI e pôr `"maxConcurrent": 200` na tua chave. Sem isto, só os 3 primeiros entram.
+- **Sinal de vida:** o Star-Office-UI dá como *offline* quem não envia nada em 5 minutos. A ponte reenvia o estado de cada
+  agente a cada 120 s mesmo sem mudança, e, se o servidor perder um agente (reinício), faz entrar de novo. Para ficar
+  a correr: `python -m plan_runner.office_star --watch 30 RUN_DIR...`.
+- **Estado do teste:** testado a sério (2026-11-29) contra o backend real do Star-Office-UI (commit `f29c107`, de
+  março de 2026): 89 agentes entraram, os estados mudaram (executing, researching, error) e o sinal de vida manteve-os
+  online. Não foi verificada a parte visual (a animação no navegador).

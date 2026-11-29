@@ -16,7 +16,7 @@ Protocolo (já usado pelo economia-trader): `POST /join-agent {name,state,detail
 
 Uso (a chave vem do ambiente, nunca da linha de comandos nem do estado em disco):
     export STAR_OFFICE_URL=http://127.0.0.1:19000 STAR_OFFICE_JOIN_KEY=...
-    cd runner && python -m plan_runner.office_star [--active-only] [--state ficheiro.json] RUN_DIR...
+    cd runner && python -m plan_runner.office_star [--active-only] [--watch SEGUNDOS] [--state ficheiro.json] RUN_DIR...
 
 Licença: as imagens do Star-Office-UI são só para uso não comercial. Para outro uso, trocar as imagens.
 """
@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -76,10 +77,11 @@ class StarBridge:
         st = json.loads(self.state_path.read_text(encoding="utf-8")) if self.state_path.exists() else {}
         self.agent_ids: dict[str, str] = st.get("agent_ids", {})
         self.last: dict[str, str] = st.get("last", {})
+        self.last_at: dict[str, float] = st.get("last_at", {})
 
     def _save(self) -> None:
         self.state_path.parent.mkdir(parents=True, exist_ok=True)
-        self.state_path.write_text(json.dumps({"agent_ids": self.agent_ids, "last": self.last}), encoding="utf-8")
+        self.state_path.write_text(json.dumps({"agent_ids": self.agent_ids, "last": self.last, "last_at": self.last_at}), encoding="utf-8")
         self.state_path.chmod(0o600)
 
     def _join(self, agent: dict[str, Any], star: str) -> str:
@@ -89,8 +91,10 @@ class StarBridge:
         self.agent_ids[agent["id"]] = str(res["agentId"])
         return self.agent_ids[agent["id"]]
 
-    def sync(self, snapshot: dict[str, Any], *, active_only: bool = False) -> dict[str, Any]:
-        """Envia só o que mudou. Um agente com erro de envio não pára os outros."""
+    def sync(self, snapshot: dict[str, Any], *, active_only: bool = False, heartbeat: float = 120.0,
+             now: Callable[[], float] = time.time) -> dict[str, Any]:
+        """Envia o que mudou, mais um sinal de vida a cada `heartbeat` s (o Star-Office-UI dá como offline quem
+        não envia nada em 5 min). Um agente com erro de envio não pára os outros."""
         report: dict[str, Any] = {"joined": 0, "pushed": 0, "unchanged": 0, "untracked_skipped": 0, "errors": []}
         for a in agents_of(snapshot):
             star = STAR_STATE.get(a["state"])
@@ -103,15 +107,22 @@ class StarBridge:
                 if a["id"] not in self.agent_ids:
                     self._join(a, star)
                     report["joined"] += 1
-                    self.last[a["id"]] = star
+                    self.last[a["id"]], self.last_at[a["id"]] = star, now()
                     continue
-                if self.last.get(a["id"]) == star:
+                if self.last.get(a["id"]) == star and now() - self.last_at.get(a["id"], 0) < heartbeat:
                     report["unchanged"] += 1
                     continue
-                self.post(f"{self.url}/agent-push", {"agentId": self.agent_ids[a["id"]], "joinKey": self.join_key,
-                                                     "state": star, "detail": detail(a)})
-                self.last[a["id"]] = star
-                report["pushed"] += 1
+                try:
+                    self.post(f"{self.url}/agent-push", {"agentId": self.agent_ids[a["id"]], "joinKey": self.join_key,
+                                                         "state": star, "detail": detail(a)})
+                except httpx.HTTPStatusError as e:
+                    if e.response.status_code != 404:   # o servidor perdeu o agente (reinício): entra de novo
+                        raise
+                    self._join(a, star)
+                    report["joined"] += 1
+                else:
+                    report["pushed"] += 1
+                self.last[a["id"]], self.last_at[a["id"]] = star, now()
             except (httpx.HTTPError, RuntimeError, ValueError) as e:
                 report["errors"].append(f"{a['id']}: {type(e).__name__}")  # nunca a chave nem o corpo do pedido
         self._save()
@@ -122,6 +133,10 @@ def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     active_only = "--active-only" in args
     args = [a for a in args if a != "--active-only"]
+    watch = 0.0
+    if "--watch" in args:
+        i = args.index("--watch")
+        watch, args = float(args[i + 1]), args[:i] + args[i + 2:]
     state = DEFAULT_STATE_FILE
     if "--state" in args:
         i = args.index("--state")
@@ -137,11 +152,16 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         print("config/office.yaml inválido: " + "; ".join(errors[:3]), file=sys.stderr)
         return 1
-    rep = StarBridge(url, key, state).sync(snapshot(root, [Path(p) for p in args]), active_only=active_only)
-    print(f"Star-Office-UI: {rep['joined']} entraram, {rep['pushed']} actualizados, {rep['unchanged']} sem mudança, "
-          f"{rep['untracked_skipped']} sem telemetria (não enviados), {len(rep['errors'])} erros")
-    for e in rep["errors"][:5]:
-        print(f"  - {e}", file=sys.stderr)
+    bridge = StarBridge(url, key, state)
+    while True:
+        rep = bridge.sync(snapshot(root, [Path(p) for p in args]), active_only=active_only)
+        print(f"Star-Office-UI: {rep['joined']} entraram, {rep['pushed']} actualizados, {rep['unchanged']} sem mudança, "
+              f"{rep['untracked_skipped']} sem telemetria (não enviados), {len(rep['errors'])} erros", flush=True)
+        for e in rep["errors"][:5]:
+            print(f"  - {e}", file=sys.stderr)
+        if not watch:
+            break
+        time.sleep(watch)
     return 1 if rep["errors"] else 0
 
 
