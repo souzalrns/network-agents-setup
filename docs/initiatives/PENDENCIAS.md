@@ -5,8 +5,8 @@
 > **Histórico** (notas de sessão, §7 histórico, §8 contradições, decisões já tomadas do §10, §11 aliases e §12 limites): [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md). Este ficheiro guarda só o que está vivo.
 >
 > **Contagens** (geradas: `cd runner && python -m plan_runner.pendencias --fix`; o CI falha se divergirem):
-> - **136 itens vivos** (§4): ABERTO 93, EM CURSO 15, BLOQUEADO 28;
-> - **156 linhas de histórico** (no histórico, §7): 134 fechadas, 22 obsoletas;
+> - **135 itens vivos** (§4): ABERTO 92, EM CURSO 15, BLOQUEADO 28;
+> - **157 linhas de histórico** (no histórico, §7): 135 fechadas, 22 obsoletas;
 > - **44 contradições resolvidas** (no histórico, §8);
 > - **96 decisões** A/B/C: 96 tomadas (no histórico, §10) e **0 por decidir** (§10 abaixo).
 
@@ -86,7 +86,7 @@
 | AU-, EX-, INIT-, SEC-, B*, A*, G*, H*, I*, J*, P*, U* | Séries antigas | Mantêm-se quando são únicas; quando colidem, a linha usa um ID novo e cita o antigo na coluna "IDs antigos" |
 
 
-## 4. Tabela única (136 itens vivos)
+## 4. Tabela única (135 itens vivos)
 
 Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → backlog (G/H/I).
 
@@ -197,7 +197,6 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 | T-005 | (Opcional) Escolher os modelos por tier em `config/model-tiers.yaml` | FALTA-DECIDIR | ABERTO | DEV | Baixa | Decisão | PR #73; `config/model-tiers.yaml` | — | VERIFICADO |
 | S-003 | Testar no Claude.ai connector uma chamada real às tools do MCP depois dos tectos de input do S-001 (pedido normal passa; acima do tecto dá erro de validação legível) | FALTA-TESTE | BLOQUEADO | DEV | Baixa | Conector real (só o DEV). Mesmo bloqueio do F0.6 (2026-10-05): o conector do Claude.ai não mostra tools ("Este conector não possui ferramentas disponíveis"), por isso não há chamada a testar | `ANM:CLAUDE.md` ("Alterações ao router e tools MCP: verificar impacto no Claude.ai connector"); PR MCP #14 §Impacto | — | VERIFICADO |
 | S-004 | Triagem de segurança do MCP: vulnerabilidades de dependências (`npm audit`) e backlog com IDs e severidade (não reutiliza o S-003, que é o teste do connector) | BUG | EM CURSO | AMBOS | Média | Os alertas da aba Security do MCP (só o DEV vê: a API do Dependabot dá 403 a esta sessão; como o A22 no NAS) | `npm audit` na `main` MCP `d635945`: `next` 16.3.5 **crítica** (GHSA-vcvr-r3jv-pc5j, RCE no `next/og`; o código não usa `next/og`) e `ip-address` 10.5.0 moderada (transitiva); PR MCP #17 (`next` 16.3.8, `ip-address` 10.7.3; `npm audit` = 0; `npm test` 16/16; `next build` OK); MCP #17 merged a 2026-10-03 (`4916872`) | — | VERIFICADO |
-| H-004 | Correr `graphify update .` localmente nos 2 repos depois das mudanças de código desta ronda (o `graphify-out/` é gitignored; a ferramenta não existe na sessão cloud) | FALTA-LIGAR | ABERTO | DEV | Baixa | Máquina local do DEV | `ANM:CLAUDE.md` §Graphify ("Após mudanças relevantes de código: graphify update ."); `which graphify` vazio na sessão | — | VERIFICADO |
 | F3-MCP-1 | Estender a validade e a autoridade do F3b às linhas do MCP (`knowledge_chunks` com `project` NULL, 201 linhas): criar linhas na `knowledge_sources` pelo `ingestDocument` ou por migração controlada | FALTA-CONSTRUIR | BLOQUEADO | AMBOS | Média | Impacto no conector do Claude.ai e posse dos dados (P-30 = A: o F3b cobre só o T6) | Achado do F3b (2026-10-06): na `match_knowledge_v2` o JOIN com a `knowledge_sources` só existe para `project = 'network-agents-setup'` (`scripts/migrations/f3_provenance_retrieve.sql:108`); as linhas do MCP nunca expiram nem podem ser revogadas, e várias têm títulos datados ("verificado 12/09/2026") | — | VERIFICADO |
 | F3c-DESIGN-1 | Migrar o pack `docs/knowledge/design/` (10 ficheiros, 22 chunks) para o RAG | FALTA-DECIDIR | BLOQUEADO | CLAUDE | Baixa | Um consumidor de `kb: design` (um plano do runner ou o conector, que espera pelo F0.6). P-36 = A | `scripts/ingest_delta.py` (`EXCLUDED`, razão P-36); o `runner/tests/test_knowledge_coverage.py` falha quando um plano passar a usar `kb: design`, o que desbloqueia este item; **opção A aplicada (maestro, 2026-10-07):** os 4 passos de design dos 2 planos de design recebem os ficheiros que as skills nomeiam por `repo_files:` (SEC-1); `runner/tests/test_plan_repo_files.py`. O item continua para a migração para o RAG | — | VERIFICADO |
 | F3b-VAL-1 | Datas reais nas 2 fontes de classe datada do MANIFEST: `docs/knowledge/legal/direito-br-pt.md` (classe `legal`: `effective_from`) e `docs/knowledge/imobiliario/fipezap.md` (classe `market_data`: `effective_until`), num `<nome>.meta.yaml` ao lado | FALTA-DECIDIR | ABERTO | DEV | Média | — (só o autor sabe as datas; P-28 = C: não se inventam) **Preparado (2026-10-23):** `docs/ops/SETUP-CLOSE-SESSION.md` passo 5 (modelo do sidecar e hashes) | `python scripts/validity_report.py` assinala as 2 como `falta_data`; o `ingest_apply` dá um AVISO em cada corrida, sem falhar. Formato do sidecar em `docs/ops/RAG-CANONICAL.md` § F3b | — | VERIFICADO |
@@ -313,7 +312,7 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 | Dono | N.º | IDs |
 |---|---:|---|
 | CLAUDE | 25 | F1b, F2-DISC-1, SEC-SCA-2, AUDITRON-1, AUDITRON-2, PLANWRIGHT-1, PLANWRIGHT-2, W-003, W-010, EX-B7, AU-22b, M-007, F3c-DESIGN-1, ING-008, ING-009, R-007, SKILL-SCOUT-2, S-006, AU-11b, RUNNER-WHY-1, TRADER-SIM-1, TRADER-RISK-1, OFFICE-A3, OFFICE-3D-1, COM-1 |
-| DEV | 68 | F0.6, F0.12, S27, S19, S21, S28, S32, A12, A13, A19, A22, EX-C3, EX-C4, AU-25, T-003, W-001, W-004, M-005, L4-1b, L4-4, Q-001, E-001, M7, G6, E15, FLAKE-1, G1.2, G1.3, G1.4, G1.6, G1.7, G1.8, G1.9, G1.10, G1.11, G1.12, G1.13, G1.14, G2.3, G2.4, G3.1, G3.2, G3.3, G4.1, G4.2, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-004, T-005, S-003, H-004, F3b-VAL-1, ING-010, ING-011, GOV-PRIV-2, S-005 |
+| DEV | 67 | F0.6, F0.12, S27, S19, S21, S28, S32, A12, A13, A19, A22, EX-C3, EX-C4, AU-25, T-003, W-001, W-004, M-005, L4-1b, L4-4, Q-001, E-001, M7, G6, E15, FLAKE-1, G1.2, G1.3, G1.4, G1.6, G1.7, G1.8, G1.9, G1.10, G1.11, G1.12, G1.13, G1.14, G2.3, G2.4, G3.1, G3.2, G3.3, G4.1, G4.2, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-004, T-005, S-003, F3b-VAL-1, ING-010, ING-011, GOV-PRIV-2, S-005 |
 | AMBOS | 43 | F3, F6, R-001, AU-44, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, B2b, B2c, A9, B16, B1-bis-C, T-001, T-002, M-001, M-002, M-003, M-004, M-006, M-011, L4-2, L4-3, Q-002, E-002, AU-36, INIT-093, G1.1, G2.1, S-004, F3-MCP-1, E-004, R-008, R-009, R-010, SKILL-EXT-1, SKILL-SCOUT-3, GOV-42001-1, GOV-RET-2, ING-012, OFFICE-A2, OFFICE-A4, OFFICE-VOZ-1 |
 
 **Só do DEV, sem código** (refeito na revisão de 2026-10-07; a lista anterior citava merges e SELECTs já feitos):
@@ -336,12 +335,12 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 | Crítica | 0 |  |
 | Alta | 10 | F3, G1.1, G1.3, G1.4, G1.7, G1.11, G1.14, G2.1, G2.3, G2.4 |
 | Média | 53 | F0.6, F6, AU-44, S27, S19, S32, AUDITRON-1, PLANWRIGHT-1, B2b, B2c, A9, A13, A22, EX-C3, EX-C4, B1-bis-C, W-001, W-004, EX-B7, M-001, M-002, M-005, M-006, M-007, M-011, L4-1b, L4-3, Q-001, Q-002, E-001, E-002, AU-36, M7, INIT-093, FLAKE-1, G1.2, G1.8, G1.9, G4.1, G4.2, T-004, S-004, F3-MCP-1, F3b-VAL-1, ING-009, R-010, SKILL-SCOUT-2, GOV-42001-1, S-006, OFFICE-A2, OFFICE-A3, OFFICE-A4, COM-1 |
-| Baixa | 73 | F0.12, F1b, F2-DISC-1, R-001, S21, S28, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, SEC-SCA-2, AUDITRON-2, PLANWRIGHT-2, A12, A19, B16, AU-25, T-001, T-002, T-003, W-003, W-010, AU-22b, M-003, M-004, L4-2, L4-4, G6, E15, G1.6, G1.10, G1.12, G1.13, G3.1, G3.2, G3.3, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-005, S-003, H-004, F3c-DESIGN-1, E-004, ING-008, ING-010, ING-011, R-007, R-008, R-009, SKILL-EXT-1, SKILL-SCOUT-3, GOV-RET-2, GOV-PRIV-2, S-005, AU-11b, ING-012, RUNNER-WHY-1, TRADER-SIM-1, TRADER-RISK-1, OFFICE-3D-1, OFFICE-VOZ-1 |
+| Baixa | 72 | F0.12, F1b, F2-DISC-1, R-001, S21, S28, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, SEC-SCA-2, AUDITRON-2, PLANWRIGHT-2, A12, A19, B16, AU-25, T-001, T-002, T-003, W-003, W-010, AU-22b, M-003, M-004, L4-2, L4-4, G6, E15, G1.6, G1.10, G1.12, G1.13, G3.1, G3.2, G3.3, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-005, S-003, F3c-DESIGN-1, E-004, ING-008, ING-010, ING-011, R-007, R-008, R-009, SKILL-EXT-1, SKILL-SCOUT-3, GOV-RET-2, GOV-PRIV-2, S-005, AU-11b, ING-012, RUNNER-WHY-1, TRADER-SIM-1, TRADER-RISK-1, OFFICE-3D-1, OFFICE-VOZ-1 |
 
-**Por estado:** ABERTO 93 · EM CURSO 15 · BLOQUEADO 28.
+**Por estado:** ABERTO 92 · EM CURSO 15 · BLOQUEADO 28.
 **NÃO VERIFICADO (3):** S27, A22, T-003.
 
-## 7. Histórico (156 linhas: 134 FECHADO, 22 OBSOLETO)
+## 7. Histórico (157 linhas: 135 FECHADO, 22 OBSOLETO)
 
 Movido para [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md) (H-01, 2026-10-25).
 
