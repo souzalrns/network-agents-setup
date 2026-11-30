@@ -9,9 +9,10 @@ if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$CLAUDE_ENV_FILE"
 fi
 
-if ! command -v graphify >/dev/null 2>&1; then
+# [mcp] extra: necessário para o servidor graphify-mcp declarado em .mcp.json.
+if ! command -v graphify-mcp >/dev/null 2>&1; then
   if command -v uv >/dev/null 2>&1; then
-    uv tool install graphifyy --quiet || { echo "aviso: não consegui instalar o graphify" >&2; exit 0; }
+    uv tool install "graphifyy[mcp]" --quiet || { echo "aviso: não consegui instalar o graphify" >&2; exit 0; }
   else
     echo "aviso: uv não encontrado; graphify não instalado" >&2
     exit 0
