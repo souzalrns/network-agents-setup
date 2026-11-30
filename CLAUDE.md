@@ -62,6 +62,7 @@ do `agent-network-mcp` (decisão do maestro, 2026-10-17).
 
 - **Automático:** o gancho `SessionStart` (`.claude/hooks/session-start.sh`) instala o graphify e gera/atualiza o mapa em cada sessão; não é preciso fazer nada. Instalar à mão (só fora do gancho): `uv tool install graphifyy` (com dois "y" no PyPI) e gerar com `graphify update .`. É só AST
   (tree-sitter), sem rede e sem custo de API; neste repo leva ~30 s.
+- **Também como ferramenta MCP** (`.mcp.json`): `query_graph`, `shortest_path`, `get_node`, `god_nodes`, `affected`, etc.; o gancho instala o extra `[mcp]`.
 - Perguntas sobre o código: preferir `graphify query "..."`, `graphify path "A" "B"` e `graphify explain "..."`
   quando `graphify-out/graph.json` existir; `GRAPH_REPORT.md` só para visão ampla de arquitectura.
 - Após mudanças relevantes de código: `graphify update .`.
