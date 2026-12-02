@@ -37,7 +37,7 @@ class LocalKnowledge:
         self.roots = [(Path(p), a if a in AUTHORITIES else "curado") for p, a in roots]
 
     @classmethod
-    def from_env(cls) -> "LocalKnowledge":
+    def from_env(cls) -> LocalKnowledge:
         raw = os.environ.get("PLAN_RUNNER_KB_LOCAL", "").strip()
         roots: list[tuple[Path, str]] = []
         for part in filter(None, (p.strip() for p in raw.split(";"))):

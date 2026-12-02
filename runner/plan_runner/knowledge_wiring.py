@@ -36,9 +36,8 @@ passos o worker segue, sabendo que o contexto nao chegou.
 """
 from __future__ import annotations
 
-import os
-
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -84,7 +83,9 @@ def inject_knowledge_context(
     filters = spec.get("filters")
 
     if os.environ.get("PLAN_RUNNER_KB_BACKEND", "").strip().lower() == "local":
-        from .local_knowledge import LocalKnowledge  # sem rede: ficheiros reais com citação (R6 mantém-se)
+        from .local_knowledge import (
+            LocalKnowledge,  # sem rede: ficheiros reais com citação (R6 mantém-se)
+        )
 
         backend: Any = LocalKnowledge.from_env()
     else:
