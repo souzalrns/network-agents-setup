@@ -36,6 +36,8 @@ passos o worker segue, sabendo que o contexto nao chegou.
 """
 from __future__ import annotations
 
+import os
+
 import json
 from pathlib import Path
 from typing import Any
@@ -81,7 +83,13 @@ def inject_knowledge_context(
     require_citations = spec.get("require_citations")
     filters = spec.get("filters")
 
-    kwargs: dict[str, Any] = {"backend": McpKnowledge()}
+    if os.environ.get("PLAN_RUNNER_KB_BACKEND", "").strip().lower() == "local":
+        from .local_knowledge import LocalKnowledge  # sem rede: ficheiros reais com citação (R6 mantém-se)
+
+        backend: Any = LocalKnowledge.from_env()
+    else:
+        backend = McpKnowledge()
+    kwargs: dict[str, Any] = {"backend": backend}
     if top_k is not None:
         kwargs["top_k"] = int(top_k)
     if require_citations is not None:
