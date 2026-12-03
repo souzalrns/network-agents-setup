@@ -34,6 +34,25 @@ $ hitlwright decide runs/42 hitl_1b2c... --response approve --by user:ana
 $ hitlwright decision runs/42        # the latest decision as JSON
 ```
 
+## Decision cards (0.2.0)
+
+For decisions with real options, write a *card*: 2-5 options, one recommended, and why.
+The human picks one, postpones, or turns the decision into a standing rule so the next
+one of the same topic is decided alone.
+
+```console
+$ hitlwright card runs/42 --topic publication-night --title "What ships tonight?" \
+    --option a="Team area only" --option b="Both areas" --recommended a \
+    --why "The new area is only tested locally."
+$ hitlwright choose runs/42 <id> --option a
+$ hitlwright rule runs/42 publication-night --mode auto     # or: inform / off
+$ hitlwright autonomy runs/42                               # {"decided": 3, "by_rule": 2, ...}
+$ hitlwright serve runs/42    # local page on 127.0.0.1, token in the printed URL
+```
+
+The contract stays `hitl-request-v1` (the card lives in `metadata.decision_card`); rules,
+deferrals and the chosen `option` are extra append-only JSONL. Nothing leaves your machine.
+
 ## Why it exists
 
 Most frameworks offer a generic "interrupt" and leave the rest to you: no typed

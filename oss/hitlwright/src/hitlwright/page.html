@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decisões</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#241f1a;--mute:#7a7167;--line:#e3dcd1;--acc:#8a5a14;--ok:#2f6b3f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;background:#241f1a;color:#f6f3ee;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:18px;margin:0}.auto{font-size:14px;opacity:.9}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.topic{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.card h2{font-size:18px;margin:4px 0 12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts{grid-auto-rows:1fr}.opt{min-height:72px;padding:10px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;text-align:left;cursor:pointer}
+.opt.rec{border-color:var(--acc)}.opt.sel{background:#f3e8d6}
+.opt small{display:block;color:var(--acc);font-weight:600}
+.why{margin:12px 0;color:var(--mute);font-size:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:#faf7f2;font:inherit;cursor:pointer}
+.acts .go,.acts .full{grid-column:1/-1}
+.acts .go{background:var(--ok);color:#fff;border:0;font-weight:600}
+.empty,.info{color:var(--mute);text-align:center;padding:24px}
+.info{text-align:left;background:#fffbe8;border:1px solid #efe3a8;border-radius:12px;padding:12px;margin-bottom:16px}
+</style></head><body>
+<header><h1>Decisões</h1><div class="auto" id="auto"></div></header>
+<main id="main"></main>
+<script>
+const T=new URLSearchParams(location.search).get("t");
+const api=(p,b)=>fetch("/api/"+p+"?t="+encodeURIComponent(T),b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+async function load(){
+  const d=await api("cards");const m=document.getElementById("main");m.replaceChildren();
+  document.getElementById("auto").textContent="Autonomia "+d.autonomy.percent+"% ("+d.autonomy.by_rule+" de "+d.autonomy.decided+")";
+  if(d.informed.length){const i=el("div","info","Decididos pelas regras com aviso: "+d.informed.length+".");m.append(i)}
+  if(!d.cards.length){m.append(el("div","empty","Nada à espera de ti."));return}
+  for(const c of d.cards){
+    let sel=c.card.recommended;const box=el("section","card");
+    box.append(el("div","topic",c.card.topic),el("h2","",c.title));
+    const og=el("div","opts");const btns={};
+    for(const o of c.card.options){const b=el("button","opt"+(o.key===c.card.recommended?" rec":""));
+      b.append(document.createTextNode(o.label));if(o.key===c.card.recommended)b.append(el("small","","recomendada"));
+      b.onclick=()=>{sel=o.key;for(const k in btns)btns[k].classList.toggle("sel",k===sel)};
+      btns[o.key]=b;og.append(b)}
+    btns[sel].classList.add("sel");
+    box.append(og,el("p","why","Porquê: "+c.card.rationale));
+    const a=el("div","acts");
+    const go=el("button","go","Confirmar escolha");go.onclick=async()=>{await api("decide",{id:c.id,option:sel});load()};
+    const df=el("button","full","Adiar");df.onclick=async()=>{await api("defer",{id:c.id});load()};
+    const au=el("button","","Decidem sozinhos");au.onclick=async()=>{await api("rule",{id:c.id,mode:"auto"});load()};
+    const inf=el("button","","Decidem e informam");inf.onclick=async()=>{await api("rule",{id:c.id,mode:"inform"});load()};
+    a.append(go,au,inf,df);box.append(a);m.append(box)}
+}
+load().catch(()=>{document.getElementById("main").textContent="Sem acesso: abre o endereço completo com o código."});
+</script></body></html>
