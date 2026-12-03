@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hitlwright"
-version = "0.1.0"
+version = "0.2.0"
 description = "A typed, versioned, auditable human-in-the-loop approval contract: write a request when a run pauses for a human, read the decision back, as append-only JSONL both a Python and a Node side can share. Zero dependencies."
 readme = "README.md"
 license = "MIT"
@@ -42,7 +42,7 @@ Issues = "https://github.com/souzalrns/network-agents-setup/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-hitlwright = ["py.typed", "hitl-request-v1.json"]
+hitlwright = ["py.typed", "hitl-request-v1.json", "page.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -57,4 +57,4 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S108"]
+"tests/**" = ["S101", "S106", "S107", "S108"]
