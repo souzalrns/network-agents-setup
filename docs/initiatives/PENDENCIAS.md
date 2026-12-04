@@ -308,6 +308,13 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 - O AU-12 (STATUS de 95 KB: partir ou arquivar) e o H-001 (papel do STATUS e ponteiros, §10 P-6) são decisões prévias ao passo 2.
 - O H-01 não os substitui: na execução, fecham em conjunto ou ficam citados.
 
+### LRNS Command — fiscalizador via Codex CLI (2026-12-04)
+
+- **Verificado em produção, segundo o registo operacional do maestro:** o Codex CLI, autenticado com ChatGPT Plus, fiscalizou uma missão de teste. O parecer passou de NÃO por falta de critérios a NÃO por problemas de codificação e, após correção, a SIM/SIM com evidência por critério. O executor usou respostas fixas. A missão entrou por inserção direta e os dados de teste foram removidos.
+- **Em aberto:** ligar um executor de outro fornecedor com IA real e repetir o ciclo num projeto de teste autorizado. Criar e autorizar a missão em `/command`, registar o NÃO fundamentado, obter SIM/SIM após correção e guardar a prova de entrega no painel.
+- **Condições:** qualquer alteração em produção exige ordem expressa. Usar apenas a quota incluída no ChatGPT Plus para o fiscalizador, sem chaves de API ou créditos adicionais. A exclusão do Vianna Gestão permanece em vigor.
+- **Referências:** [isolamento (PR #35)](https://github.com/souzalrns/agent-network-mcp/pull/35), [contrato do fiscalizador (PR #36)](https://github.com/souzalrns/agent-network-mcp/pull/36) e [integração via Codex CLI (PR #37)](https://github.com/souzalrns/agent-network-mcp/pull/37).
+
 ## 5. Resumo por dono
 
 | Dono | N.º | IDs |
