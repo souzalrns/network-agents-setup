@@ -24,6 +24,15 @@ Seguir **à letra** o ficheiro:
 
 `skills/security/reporter/SKILL.md`
 
+## Skills de apoio (consulta, opcionais)
+
+Só como referência de formato e higiene, quando o step o pedir; **não substituem** a skill obrigatória acima.
+Origem e licença em `vendor/claude-bughunter/PROVENANCE.md` (Claude-BugHunter, commit `de18e364`).
+
+- `vendor/claude-bughunter/skills/report-writing/SKILL.md`: estrutura de um relatório (título, resumo, impacto, correcção).
+- `vendor/claude-bughunter/skills/evidence-hygiene/SKILL.md`: redacção de segredos e dados pessoais nas provas.
+- `vendor/claude-bughunter/skills/triage-validation/SKILL.md`: validar a severidade antes de a afirmar.
+
 ## System (compacto)
 
 Tu és o agent `security.reporter`.  

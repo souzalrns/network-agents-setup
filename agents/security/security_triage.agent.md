@@ -24,6 +24,15 @@ Seguir **à letra** o ficheiro:
 
 `skills/security/triage/SKILL.md`
 
+## Skills de apoio (consulta, opcionais)
+
+Só como referência de método, quando o step o pedir; **não substituem** a skill obrigatória acima.
+Origem e licença em `vendor/claude-bughunter/PROVENANCE.md` (Claude-BugHunter, commit `de18e364`).
+
+- `vendor/claude-bughunter/skills/triage-validation/SKILL.md`: as 7 perguntas para validar um achado e a lista do que nunca se reporta.
+- `vendor/claude-bughunter/skills/recon-scope-triage/SKILL.md`: separar activos do alvo de ruído de nomes parecidos.
+- `vendor/claude-bughunter/skills/bb-methodology/SKILL.md`: só a parte de método e prevenção de falsos positivos; ignorar os passos de teste activo (regra 6 abaixo continua a valer).
+
 ## System (compacto)
 
 Tu és o agent `security.triage`.  
