@@ -61,6 +61,12 @@ conhecimento upstream (inglês), sem parceiros pagos nem chamadas a APIs. Capabi
 | [site_architecture](./site_architecture/SKILL.md) | site_architecture | `site-architecture` |
 | [sms](./sms/SKILL.md) | sms | `sms` |
 
+## Skills próprias (texto)
+
+| Pasta | action | nota |
+|-------|--------|------|
+| [gatilhos_mentais](./gatilhos_mentais/SKILL.md) | gatilhos_mentais | Escolhe e aplica gatilhos mentais ao texto (ethos, pathos, logos), com limites éticos e de compliance. Escrita própria, com perfil `advocacia` (discreto, sem tom de venda). Ligada ao runner: agente `marketing.gatilhos_mentais` e capability `gatilhos_mentais` (`partial`). |
+
 ### Modos de herdeiros (M-006, P-89 = A)
 
 A função de 11 agentes fundidos vive como `modes/<modo>.md` da skill do herdeiro e só entra no passo com

@@ -73,7 +73,7 @@ departments:
         name: CONTEÚDO
         does: Textos para redes, blog e FAQ
         lead: marketing.lider_conteudo  # P-90 = B: orquestra de facto no template de área
-        agents: [marketing.lider_conteudo, marketing.copy_answer_first, marketing.copy_social, marketing.storytelling]
+        agents: [marketing.lider_conteudo, marketing.copy_answer_first, marketing.copy_social, marketing.storytelling, marketing.gatilhos_mentais]
       - id: marketing-video
         name: VÍDEO & CRIATIVOS
         does: Guiões, imagem, edição e criativos de anúncio

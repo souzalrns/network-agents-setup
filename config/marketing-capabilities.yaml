@@ -402,6 +402,14 @@ capabilities:
     skill: skills/marketing/marketing_plan/SKILL.md
     status: partial  # ligada (agente + skill); `implemented` só com um plano que a use
 
+  - id: gatilhos_mentais
+    description: "Escolhe e aplica gatilhos mentais (ethos, pathos, logos) ao texto, com limites éticos; perfil advocacia discreto e sem tom de venda."
+    levels: [prepare]
+    action: gatilhos_mentais
+    agent: marketing.gatilhos_mentais
+    skill: skills/marketing/gatilhos_mentais/SKILL.md
+    status: partial  # ligada (agente + skill); `implemented` só com um plano que a use
+
   - id: marketing_psychology
     description: "Aplica princípios de psicologia e economia comportamental à mensagem, oferta e página, sem manipulação."
     levels: [prepare]
