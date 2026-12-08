@@ -65,7 +65,7 @@ conhecimento upstream (inglês), sem parceiros pagos nem chamadas a APIs. Capabi
 
 | Pasta | action | nota |
 |-------|--------|------|
-| [gatilhos_mentais](./gatilhos_mentais/SKILL.md) | gatilhos_mentais | Escolhe e aplica gatilhos mentais ao texto (ethos, pathos, logos), com limites éticos e de compliance. Escrita própria; ainda sem agente nem capability ligada. |
+| [gatilhos_mentais](./gatilhos_mentais/SKILL.md) | gatilhos_mentais | Escolhe e aplica gatilhos mentais ao texto (ethos, pathos, logos), com limites éticos e de compliance. Escrita própria, com perfil `advocacia` (discreto, sem tom de venda). Ligada ao runner: agente `marketing.gatilhos_mentais` e capability `gatilhos_mentais` (`partial`). |
 
 ### Modos de herdeiros (M-006, P-89 = A)
 

@@ -3,9 +3,9 @@
 > **Não editar à mão.** Regenerar com:
 > `pnpm --filter @network-agents/scripts docs:skills`
 >
-> Gerado em: 2026-11-05
+> Gerado em: 2026-12-08
 > Fonte: `skills/**/SKILL.md`
-> Total: **124** skills
+> Total: **125** skills
 >
 > **Nota (S35):** este catálogo é só documentação — a descoberta em runtime
 > continua Advisory (`skills/meta/using-agent-skills/SKILL.md`), nada aqui
@@ -17,7 +17,7 @@
 |---------|------------:|
 | claude | 26 |
 | design | 4 |
-| marketing | 65 |
+| marketing | 66 |
 | meta | 24 |
 | security | 2 |
 | trading | 3 |
@@ -89,6 +89,7 @@
 | `editorial_calendar` | marketing | P1 | Calendário editorial: organiza as peças por data, rede, formato e estado, com a frequência certa para cada rede e as datas relevantes do público; não publica. | `skills/marketing/editorial_calendar/SKILL.md` |
 | `emails` | marketing | P2 | Sequências de email (boas-vindas, nurture, lifecycle, reactivação) com copy e calendário. | `skills/marketing/emails/SKILL.md` |
 | `follow_up` | marketing | P1 | Revê propostas e negócios parados (dias sem resposta, último contacto, próximo passo combinado) e redige follow-ups com um motivo novo e uma cadência que respeita quem pede para parar. Prepara: um humano revê e envia. | `skills/marketing/follow_up/SKILL.md` |
+| `gatilhos_mentais` | marketing | P2 | Escolhe e aplica gatilhos mentais (ethos, pathos, logos) a textos persuasivos (anúncio, e-mail, página de vendas, post), 2 a 4 por peça, com limites éticos e de compliance. Nunca inventa escassez, urgência, prazos ou depoimentos. | `skills/marketing/gatilhos_mentais/SKILL.md` |
 | `image` | marketing | P2 | Briefs e prompts de imagens de marketing (heróis de blog, gráficos sociais, OG) e a sua optimização. | `skills/marketing/image/SKILL.md` |
 | `influencer_brief` | marketing | P1 | Prepara o brief de uma parceria com creators: objectivo e KPI, critérios de fit, deliverables, mensagens-chave, disclosure legal, compensação como intervalo e timeline com aprovação humana. Usar quando o plano inclui marketing de influência; nunca inventa acordos. | `skills/marketing/influencer_brief/SKILL.md` |
 | `internal_brief` | marketing | P0 | Escreve o brief interno de handoff para criação (copy, design, social): objectivo numa frase, audiência, mensagem e provas, deliverables e restrições. Usar no step internal_brief; não serve para propostas comerciais nem pede credenciais. | `skills/marketing/internal_brief/SKILL.md` |

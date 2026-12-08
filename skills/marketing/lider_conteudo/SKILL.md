@@ -37,6 +37,7 @@ Transformar uma ideia ou um brief em textos prontos a publicar, no formato e no 
 | `marketing.copy_social` | `copy_social` | — | variantes de copy por rede social |
 | `marketing.storytelling` | `storytelling` | — | reforçar o arco narrativo sem mudar os factos |
 | `marketing.copy_answer_first` | `copy_answer_first` | — | artigo ou FAQ com a resposta logo no início (precisa de um `seo_brief`) |
+| `marketing.gatilhos_mentais` | `gatilhos_mentais` | — | escolher e aplicar gatilhos ao texto; em serviços jurídicos usa o perfil `advocacia` (discreto, sem tom de venda) |
 
 ## Decide sozinho / pede aprovação
 

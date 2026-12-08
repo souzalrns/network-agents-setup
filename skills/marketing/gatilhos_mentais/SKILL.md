@@ -18,6 +18,7 @@ Skill própria, escrita a partir de conhecimento geral de marketing e psicologia
 - Nunca inventar dados do negócio (preços, clientes, métricas, prazos, vagas): usar o que vem no plano ou pedir.
 - A peça sai na língua do pedido (PT-PT ou PT-BR, conforme o negócio).
 - Complementa `marketing_psychology` (modelos mentais gerais): esta skill trabalha ao nível do **texto**.
+- **Perfil `advocacia`:** quando o negócio é ViannaLegal ou qualquer serviço jurídico (ou o plano traz `perfil: advocacia`), aplica-se a secção "Perfil advocacia" abaixo, que **substitui** as combinações e as tabelas gerais. Na dúvida sobre o setor, usar este perfil.
 
 ## Quando usar
 
@@ -98,6 +99,32 @@ Estrutura mínima: personagem com um desejo, obstáculo, tentativa que falha, vi
 - **Proposta ou orçamento:** autoridade + especificidade + escolha (2 a 3 pacotes) + reversão de risco.
 - **Reativação de cliente:** reciprocidade + novidade + personalização.
 
+## Perfil advocacia (ViannaLegal e serviços jurídicos)
+
+Regra do maestro (2026-12-08): em serviços jurídicos os gatilhos só entram de forma **discreta**: o texto lê-se como informação útil e não como venda. A persuasão vem da clareza, da competência demonstrada e da empatia, nunca de pressão.
+
+**Discreto no tom, transparente na autoria:** o texto não precisa de "parecer venda", mas também não se disfarça de conteúdo neutro. A autoria (escritório/advogado) e o carácter institucional ficam identificáveis, porque a publicidade tem de poder ser reconhecida como tal (ex.: art. 36 do CDC no Brasil). Nada de técnica que atue abaixo da perceção do leitor ou o engane sobre a origem do texto.
+
+**Gatilhos permitidos (sempre em tom informativo):**
+
+| Gatilho | Como entra, sem parecer venda |
+|---|---|
+| Especificidade | Explicar o procedimento com exatidão: documentos, prazos legais, etapas |
+| Autoridade | Formação, área de atuação e inscrição profissional, em factos sóbrios (sem superlativos) |
+| Prova | Mostrar o raciocínio e a base legal; exemplos hipotéticos, nunca casos reais de clientes |
+| Empatia e identificação | Nomear a dúvida de quem pesquisa nas palavras dele, sem dramatizar |
+| Imaginação (leve) | Descrever a situação resolvida de forma factual, sem prometer resultado |
+| Reciprocidade | Conteúdo útil e gratuito de verdade (guias, explicações, checklists de documentos) |
+| Simplicidade e justificativa | Linguagem clara, um assunto por texto, explicar o porquê de cada exigência |
+| Storytelling educativo | Histórias hipotéticas e anonimizadas que ilustram a regra, nunca baseadas em clientes identificáveis |
+| Curiosidade (leve) | Títulos que abrem uma pergunta real do leitor e a respondem no texto |
+
+**Gatilhos proibidos neste perfil (não usar, nem de forma subtil):** escassez, urgência, antecipação de "lançamento", medo, exclusividade, polarização, inimigo comum, garantia ou promessa de resultado, prova social com depoimentos, números de casos ou resultados de clientes, comparação com outros profissionais, preços, descontos ou gratuidade como isco, e qualquer CTA de venda ("contrate já", "fale conosco hoje"). Fecho aceitável: convite informativo e neutro (ex.: "se tiver dúvidas sobre o seu caso, uma consulta permite analisar os documentos").
+
+**Sigilo e dados:** nunca usar factos, nomes ou detalhes de clientes reais; exemplos sempre hipotéticos.
+
+**Regras da ordem profissional:** o conjunto acima é um padrão conservador, não parecer jurídico. A publicidade de advocacia é regulada pela ordem aplicável (OAB no Brasil, ex.: Provimento 205/2021; Ordem dos Advogados em Portugal, conforme quem assina). Antes de publicar: passar por `compliance_check` e **revisão humana do advogado responsável**. Se não for possível confirmar uma frase, marcar `[[REVER: compliance advocacia]]`.
+
 ## Limites obrigatórios
 
 - **Nada falso:** escassez, urgência, prazos, depoimentos, números e garantias têm de ser verdadeiros e verificáveis. Se não for real, não usar o gatilho.
@@ -112,6 +139,7 @@ Estrutura mínima: personagem com um desejo, obstáculo, tentativa que falha, vi
 - [ ] Cada gatilho usado é verdadeiro e verificável
 - [ ] Lista curta entregue: gatilho, onde aparece, porquê
 - [ ] Alertas de compliance indicados, ou "sem alertas" declarado
+- [ ] No perfil `advocacia`: só gatilhos permitidos, nenhuma frase de venda, trechos duvidosos marcados `[[REVER: compliance advocacia]]`
 
 ## Anti-padrões
 
@@ -121,3 +149,4 @@ Estrutura mínima: personagem com um desejo, obstáculo, tentativa que falha, vi
 - Medo desproporcionado ou dirigido a públicos vulneráveis
 - Atacar pessoas ou concorrentes como "inimigo comum"
 - Ignorar as regras de publicidade do setor regulado
+- No perfil `advocacia`: pressão de venda, promessa de resultado, depoimentos ou casos de clientes, ou texto que esconde a autoria
