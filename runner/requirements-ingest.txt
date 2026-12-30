@@ -11,4 +11,4 @@ pillow>=13.0.0
 # lxml 6.2.0 (2026-11) parte a conversão de .docx do markitdown 0.1.9: "Could not find the body element".
 # Confirmado: com 6.1.0 passam os 8 testes de ingestão .docx, com 6.2.0 falham todos. Subir o tecto só depois de
 # correr runner/tests/test_ingest_*.py com a versão nova.
-lxml>=6.1.3,<6.2
+lxml>=6.2.1,<6.3
