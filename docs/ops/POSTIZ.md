@@ -16,6 +16,7 @@ escrita à API do X pode ser pago do lado do X: se não estiver contratado, não
 | o run não tem `human_gate_resolved` com `approve` (ou `edit`) num passo `plan_approve` que depende do pacote **e** da compliance | nada sai sem aprovação humana registada |
 | a compliance não viu o pacote ou não diz `"veredicto": "aprovado"` | publicidade e IA identificadas (AI Act, art. 50), direitos e consentimento verificados antes |
 | o pacote ou a compliance não são, byte a byte, o que foi aprovado (sha256 gravado na aprovação; M-009) | aprovou-se o que lá estava, não outra coisa |
+| um ficheiro de arte não é, byte a byte, o que foi aprovado; a aprovação não tem o sha256 dele; ou o `arte_sha256` do pacote (opcional) não bate certo | aprovar o pacote é aprovar aquelas imagens, não os nomes delas |
 | o pacote não cumpre o formato (`posts[].rede/quando/legenda`, no máximo 30 posts) | o envio é determinístico: nenhum modelo reescreve o texto |
 
 Por post (o post fica `recusado` com o motivo; o resto do pacote segue):
@@ -25,6 +26,14 @@ Por post (o post fica `recusado` com o motivo; o resto do pacote segue):
 - ficheiro fora do directório do run, symlink ou inexistente; ficheiro sem texto alternativo;
 - rede não suportada, ou sem uma integração activa única no Postiz (indica-a com `--integration`);
 - YouTube sem `title`/`type`, Pinterest sem `board`, TikTok sem `privacy_level`/`title` em `settings`.
+
+**Arte:** o sha256 de cada ficheiro fica gravado no pedido e na decisão da aprovação (`approval.py`),
+nunca é calculado depois. Por isso a arte tem de estar no run **antes** de aprovar. O comando confere tudo
+antes do primeiro pedido ao Postiz e volta a conferir no envio: lê cada ficheiro uma vez e envia esses mesmos
+bytes. Se mudar a meio, esse post fica `erro` e os seguintes `nao_enviado`. Um run aprovado antes desta regra,
+com arte que a aprovação não registou, é recusado: precisa de um run novo. Posts sem arte não mudam.
+Limite: a prova está nos ficheiros do run; quem os puder reescrever todos, incluindo `events.jsonl`,
+pode forjá-la.
 
 **Modos:** sem `--send` só simula (sem rede) e escreve `artifacts/postiz-envio.json` com o que seria
 enviado. `--send` cria **rascunhos** no Postiz, que se revêem lá antes de agendar. `--send --schedule`
