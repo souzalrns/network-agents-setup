@@ -23,6 +23,13 @@ class RedirectBlockedError extends Error {
   }
 }
 
+function assertAllowedScheme(url: string): void {
+  const { protocol } = new URL(url);
+  if (!ALLOWED_SCHEMES.has(protocol)) {
+    throw new SchemeNotAllowedError(`Scheme not allowed: ${protocol} (only http:/https:)`);
+  }
+}
+
 export function createWebTools(): MCPTool[] {
   return [
     {
@@ -40,10 +47,7 @@ export function createWebTools(): MCPTool[] {
       },
       execute: async ({ url, method = 'GET', headers = {}, body }) => {
         try {
-          const parsed = new URL(url);
-          if (!ALLOWED_SCHEMES.has(parsed.protocol)) {
-            throw new SchemeNotAllowedError(`Scheme not allowed: ${parsed.protocol} (only http:/https:)`);
-          }
+          assertAllowedScheme(url);
 
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -111,7 +115,12 @@ export function createWebTools(): MCPTool[] {
       },
       execute: async ({ url, selector }) => {
         try {
-          const response = await fetch(url, { headers: { 'User-Agent': 'MCP-Agent/1.0' } });
+          assertAllowedScheme(url);
+          // Segue redirects: cada salto liga pelo mesmo dispatcher, que volta a validar o IP.
+          const response = await undiciFetch(url, {
+            headers: { 'User-Agent': 'MCP-Agent/1.0' },
+            dispatcher: createSsrfSafeDispatcher(),
+          });
           const html = await response.text();
           const textos = loadHtml(html);
           const result: any = { url, title: textos('title').join('') || 'No title', contentLength: html.length };
@@ -120,7 +129,11 @@ export function createWebTools(): MCPTool[] {
           }
           return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
         } catch (error: any) {
-          return { content: [{ type: 'text', text: toClientError(error, 'ao processar página web') }], isError: true };
+          const blocked = [error, error?.cause].find((e) => e?.name === 'SchemeNotAllowedError' || e?.name === 'SsrfBlockedError');
+          return {
+            content: [{ type: 'text', text: blocked ? blocked.message : toClientError(error, 'ao processar página web') }],
+            isError: true,
+          };
         }
       },
     },
