@@ -1,7 +1,7 @@
-import * as cheerio from 'cheerio';
 import { fetch as undiciFetch } from 'undici';
 import { MCPTool } from '../ToolRegistry';
 import { createSsrfSafeDispatcher } from './SsrfGuard';
+import { loadHtml } from '../../util/html';
 import { toClientError } from '../../util/sanitizeError';
 
 const ALLOWED_SCHEMES = new Set(['http:', 'https:']);
@@ -113,13 +113,10 @@ export function createWebTools(): MCPTool[] {
         try {
           const response = await fetch(url, { headers: { 'User-Agent': 'MCP-Agent/1.0' } });
           const html = await response.text();
-          const $ = cheerio.load(html);
-          const result: any = { url, title: $('title').text() || 'No title', contentLength: html.length };
+          const textos = loadHtml(html);
+          const result: any = { url, title: textos('title').join('') || 'No title', contentLength: html.length };
           if (selector) {
-            const matches = $(selector)
-              .map((_, el) => $(el).text())
-              .get();
-            result.matches = matches;
+            result.matches = textos(selector);
           }
           return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
         } catch (error: any) {

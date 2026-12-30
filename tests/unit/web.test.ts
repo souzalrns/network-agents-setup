@@ -22,7 +22,7 @@ function mockFetchOnce(html: string) {
   );
 }
 
-describe('scrape_webpage — regex → cheerio (CodeQL / path A6)', () => {
+describe('scrape_webpage — parser DOM em vez de regex (CodeQL / path A6)', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -48,6 +48,23 @@ describe('scrape_webpage — regex → cheerio (CodeQL / path A6)', () => {
     const parsed = JSON.parse(result.content[0].text);
     expect(parsed.title).toBe('Página de teste');
     expect(parsed.matches).toEqual(['primeiro', 'segundo']);
+  });
+
+  it('lê HTML mal formado como um browser e descodifica entidades', async () => {
+    mockFetchOnce('<!doctype html><title>A &amp; B</title><p class="x">um<p class="x">dois &copy;<table><tr><td>c</table>');
+    const scrape = createWebTools().find((t) => t.name === 'scrape_webpage')!;
+    const result: any = await scrape.execute({ url: 'http://example.com', selector: 'p.x, td' });
+    const parsed = JSON.parse(result.content[0].text);
+    expect(parsed.title).toBe('A & B');
+    expect(parsed.matches).toEqual(['um', 'dois ©', 'c']);
+  });
+
+  it('HTML com 50 mil níveis não rebenta a pilha (GHSA de domutils/parse5)', async () => {
+    mockFetchOnce(`<title>fundo</title>${'<div>'.repeat(50_000)}<b>fim</b>`);
+    const scrape = createWebTools().find((t) => t.name === 'scrape_webpage')!;
+    const result: any = await scrape.execute({ url: 'http://example.com', selector: 'b' });
+    expect(result.isError).toBeUndefined();
+    expect(JSON.parse(result.content[0].text).matches).toEqual(['fim']);
   });
 
   it('erro real de rede não expõe detalhe interno (A18)', async () => {
