@@ -4,6 +4,8 @@ Cada pedido de aprovação (`human_gate_requested` de um passo com `human_gate`)
 digital do que está em cima da mesa: o sha256 do `plan.yaml` do run e de cada artefacto que já existe
 no run nesse momento (de qualquer passo, não só dos que vêm antes do gate), com o resumo
 `.summary.md` de cada um quando existe (é o que os passos seguintes podem ler em vez do artefacto).
+Se um deles é um pacote de publicação (`publish_package`), leva também cada ficheiro de arte que o
+pacote manda publicar: aprovar o pacote é aprovar aquelas imagens, não os nomes delas.
 
 - **Antes de decidir** (`check_pending`): se o plano ou um desses ficheiros mudou desde o pedido, um
   `approve` não é aceite: o motor regista um pedido novo, com a impressão nova, e pede para rever outra
@@ -43,8 +45,34 @@ def _summary(rel: str) -> str:
     return (p.with_name(f"{p.stem}.summary.md")).as_posix()
 
 
+def safe_file(out: Path, rel: str) -> Path:
+    """Ficheiro do run indicado por um pacote. Fora do run, symlink ou inexistente: ValueError."""
+    raw = out / rel
+    p, root = raw.resolve(), out.resolve()
+    if root not in p.parents or raw.is_symlink() or not p.is_file():
+        raise ValueError(f"ficheiro fora do run ou inexistente: {rel}")
+    return p
+
+
+def _media(out: Path, package: Path) -> dict[str, str]:
+    """sha256 de cada ficheiro que o pacote manda publicar. O que não se consegue ler fica de fora, e o
+    publicador recusa o que não estiver aqui."""
+    try:
+        posts = json.loads(package.read_bytes())["posts"]
+        names = {f for p in posts for f in p.get("ficheiros") or []}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+    found = {}
+    for rel in names:
+        try:
+            found[rel] = hashlib.sha256(safe_file(out, rel).read_bytes()).hexdigest()
+        except (OSError, ValueError, TypeError):
+            continue
+    return found
+
+
 def fingerprint(out: Path, plan: Plan, gate_id: str | None = None) -> dict[str, Any]:
-    """sha256 do plan.yaml do run e de cada artefacto (e resumo) que existe no run agora."""
+    """sha256 do plan.yaml do run e de cada artefacto (e resumo, e arte do pacote) que existe no run agora."""
     arts: dict[str, str] = {}
     for s in plan.steps:
         if s.human_gate is not None or not s.output_artifact:
@@ -53,6 +81,8 @@ def fingerprint(out: Path, plan: Plan, gate_id: str | None = None) -> dict[str, 
             h = _sha(out / rel)
             if h:
                 arts[rel] = h
+        if s.action == "publish_package":
+            arts.update(_media(out, out / s.output_artifact))
     return {"plan_sha256": _sha(out / "plan.yaml"), "artifacts": arts}
 
 

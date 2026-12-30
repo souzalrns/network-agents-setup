@@ -6,7 +6,8 @@ Contrato (docs/ops/POSTIZ.md):
 - **Só com prova no run:** recusa enviar se o run não tiver (1) o passo `publish_package` e o passo
   `compliance_check` concluídos, (2) a compliance a ver o pacote e com `veredicto: aprovado`,
   (3) um `human_gate_resolved` com `approve`/`edit` num passo `plan_approve` que depende dos dois, e
-  (4) o pacote e a compliance iguais, byte a byte, ao que foi aprovado (sha256 gravado na aprovação, M-009).
+  (4) o pacote, a compliance e cada ficheiro de arte iguais, byte a byte, ao que foi aprovado (sha256
+  gravado na aprovação, M-009). Os bytes conferidos são os que seguem no upload, sem nova leitura.
 - **Simula por omissão:** sem `--send` não há rede; escreve `artifacts/postiz-envio.json` com o que
   seria enviado. Com `--send` cria **rascunhos** no Postiz (`type: draft`); só `--schedule` agenda.
   Publicar já (`type: now`) não existe aqui.
@@ -35,6 +36,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import jsonschema
 import yaml
 
+from .approval import safe_file
 from .events import EventLog
 
 REPORT = "artifacts/postiz-envio.json"
@@ -82,6 +84,7 @@ PACKAGE_SCHEMA: dict[str, Any] = {
                 "fuso": {"type": "string"},
                 "legenda": {"type": "string", "minLength": 1},
                 "ficheiros": {"type": "array", "items": {"type": "string"}},
+                "arte_sha256": {"type": "array", "items": {"type": "string"}},  # opcional; se vier, tem de bater certo
                 "alt": {"type": ["array", "object", "string"]},
                 "hashtags": {"type": "array", "items": {"type": "string"}},
                 "identificacoes": {"type": "array", "items": {"type": "string"}},
@@ -169,7 +172,8 @@ def evidence(run_dir: Path) -> dict[str, Any]:
     if not status_path.is_file() or not plan_path.is_file():
         raise PostizError("não é um directório de run (falta status.json ou plan.yaml)")
     status = json.loads(status_path.read_text(encoding="utf-8-sig"))
-    raw_steps = (yaml.safe_load(plan_path.read_text(encoding="utf-8")) or {}).get("steps") or []
+    plan_bytes = plan_path.read_bytes()  # lido uma vez: o que se confere é o que se usa
+    raw_steps = (yaml.safe_load(plan_bytes) or {}).get("steps") or []
     steps = {s["id"]: s for s in raw_steps}
     pkg = [s for s in raw_steps if s.get("action") == "publish_package"]
     comp = [s for s in raw_steps if s.get("action") == "compliance_check"]
@@ -182,7 +186,8 @@ def evidence(run_dir: Path) -> dict[str, Any]:
             raise PostizError(f"o passo `{s['id']}` não está concluído")
     if pkg["output_artifact"] not in (comp.get("inputs") or []):
         raise PostizError("a compliance não recebeu o pacote de publicação como input")
-    verdict = json.loads((run_dir / comp["output_artifact"]).read_text(encoding="utf-8"))
+    content = {s["output_artifact"]: (run_dir / s["output_artifact"]).read_bytes() for s in (pkg, comp)}
+    verdict = json.loads(content[comp["output_artifact"]])
     if not isinstance(verdict, dict) or verdict.get("veredicto") != "aprovado":
         raise PostizError(f"compliance sem `veredicto: aprovado` (veio {verdict.get('veredicto') if isinstance(verdict, dict) else verdict!r})")
 
@@ -198,17 +203,35 @@ def evidence(run_dir: Path) -> dict[str, Any]:
         raise PostizError("sem aprovação humana registada (human_gate_resolved approve) depois do pacote e da compliance")
     # M-009: o que se envia tem de ser byte a byte o que foi aprovado (sha256 gravado na aprovação)
     fp = last["payload"].get("fingerprint") or {}
-    if fp.get("plan_sha256") != hashlib.sha256(plan_path.read_bytes()).hexdigest():
+    if fp.get("plan_sha256") != hashlib.sha256(plan_bytes).hexdigest():
         raise PostizError("o plano do run mudou depois da aprovação humana (ou a aprovação não tem impressão digital)")
     approved = fp.get("artifacts") or {}
-    for s in (pkg, comp):
-        rel = s["output_artifact"]
+    for rel, data in content.items():
         if rel not in approved:
             raise PostizError(f"a aprovação não regista o conteúdo de `{rel}` (aprovação sem impressão digital): aprova outra vez")
-        if hashlib.sha256((run_dir / rel).read_bytes()).hexdigest() != approved[rel]:
+        if hashlib.sha256(data).hexdigest() != approved[rel]:
             raise PostizError(f"`{rel}` foi alterado depois da aprovação humana")
     return {"run_id": run_id, "package": pkg["output_artifact"], "compliance": comp["output_artifact"],
-            "gate": last["payload"]["step_id"], "approved_at": last["at"]}
+            "gate": last["payload"]["step_id"], "approved_at": last["at"],
+            "package_bytes": content[pkg["output_artifact"]], "approved": approved}
+
+
+def approved_bytes(path: Path, rel: str, approved: dict[str, str]) -> bytes:
+    """Lê o ficheiro uma vez e só devolve os bytes se forem os que a pessoa aprovou."""
+    if not approved.get(rel):
+        raise PostizError(f"a aprovação não regista a arte `{rel}`: é preciso um run novo, aprovado com a arte já feita")
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != approved[rel]:
+        raise PostizError(f"a arte `{rel}` foi alterada depois da aprovação humana")
+    return data
+
+
+def _check_art(post: dict[str, Any], names: list[str], files: list[Path], approved: dict[str, str]) -> None:
+    for rel, path in zip(names, files, strict=True):
+        approved_bytes(path, rel, approved)
+    declared = post.get("arte_sha256")
+    if declared is not None and declared != [approved[rel] for rel in names]:
+        raise PostizError("os sha256 da arte escritos no pacote não são os da arte aprovada")
 
 
 # --------------------------------------------------------------------------- pacote -> payloads
@@ -282,14 +305,6 @@ def _integration(rede: str, explicit: str | None, overrides: dict[str, str],
     return str(found[0]["id"])
 
 
-def _safe_file(run_dir: Path, rel: str) -> Path:
-    raw = run_dir / rel
-    p, root = raw.resolve(), run_dir.resolve()
-    if root not in p.parents or raw.is_symlink() or not p.is_file():
-        raise ValueError(f"ficheiro fora do run ou inexistente: {rel}")
-    return p
-
-
 def build(run_dir: Path, package: dict[str, Any], *, schedule: bool, overrides: dict[str, str],
           available: list[dict[str, Any]] | None, now: datetime) -> list[dict[str, Any]]:
     """Um item por post: payload pronto (sem imagens enviadas ainda) ou recusa com motivo."""
@@ -303,7 +318,7 @@ def build(run_dir: Path, package: dict[str, Any], *, schedule: bool, overrides: 
             if PLACEHOLDER in post["legenda"]:
                 raise ValueError(f"legenda com {PLACEHOLDER}")
             names = list(post.get("ficheiros") or [])
-            files = [_safe_file(run_dir, f) for f in names]
+            files = [safe_file(run_dir, f) for f in names]
             alts = _alts(post, names)
             iid = _integration(post["rede"], post.get("integracao"), overrides, available)
             ident = next((i.get("identifier") for i in available or [] if str(i.get("id")) == iid),
@@ -323,7 +338,7 @@ def build(run_dir: Path, package: dict[str, Any], *, schedule: bool, overrides: 
         canon = json.dumps({"payload": payload, "files": [str(f.relative_to(run_dir.resolve())) for f in files]},
                            sort_keys=True, ensure_ascii=False)
         items.append({**item, "estado": "pronto", "quando_utc": payload["date"], "integracao": iid,
-                      "ficheiros": [[str(f), a] for f, a in zip(files, alts, strict=True)], "payload": payload,
+                      "ficheiros": list(zip(names, files, alts, strict=True)), "payload": payload,
                       "sha256": hashlib.sha256(canon.encode()).hexdigest()})
     return items
 
@@ -335,11 +350,18 @@ def dispatch(run_dir: Path, *, send: bool = False, schedule: bool = False, overr
              client: Client | None = None, now: datetime | None = None) -> dict[str, Any]:
     run_dir = Path(run_dir)
     ev = evidence(run_dir)
-    package = json.loads((run_dir / ev["package"]).read_text(encoding="utf-8"))
+    package = json.loads(ev["package_bytes"])
     try:
         jsonschema.validate(package, PACKAGE_SCHEMA)
     except jsonschema.ValidationError as e:
         raise PostizError(f"pacote inválido: {e.message}") from e
+    for post in package["posts"]:  # antes de qualquer pedido à rede; um caminho inválido recusa o post, em `build`
+        names = list(post.get("ficheiros") or [])
+        try:
+            files = [safe_file(run_dir, f) for f in names]
+        except ValueError:
+            continue
+        _check_art(post, names, files, ev["approved"])
     if send and client is None:
         url, key = os.environ.get("POSTIZ_API_URL"), os.environ.get("POSTIZ_API_KEY")
         if not url or not key:
@@ -377,10 +399,12 @@ def dispatch(run_dir: Path, *, send: bool = False, schedule: bool = False, overr
             item.update(estado="nao_enviado", motivo="parado depois de um erro do Postiz")
         else:
             try:
-                images = [{**client.upload(Path(f).name, Path(f).read_bytes()), "alt": a} for f, a in item["ficheiros"]]
+                # confere outra vez e envia esses mesmos bytes; todos os ficheiros do post antes do 1.º upload
+                art = [(path.name, approved_bytes(path, rel, ev["approved"]), alt) for rel, path, alt in item["ficheiros"]]
+                images = [{**client.upload(name, data), "alt": alt} for name, data, alt in art]
                 item["payload"]["posts"][0]["value"][0]["image"] = images
                 item.update(estado="enviado", postiz=client.create(item["payload"]))
-            except PostizError as e:
+            except (PostizError, OSError) as e:
                 failed = True
                 item.update(estado="erro", motivo=str(e))
         save()  # depois de cada envio: um erro a meio nunca leva a reenviar o que já foi

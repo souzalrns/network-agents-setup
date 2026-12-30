@@ -5,6 +5,7 @@ aprovação humana. O Postiz é um transporte falso: nenhum teste toca na rede.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from datetime import UTC, datetime, timedelta
@@ -43,6 +44,7 @@ class FakePostiz:
     def __init__(self, fail_on_create: int | None = None):
         self.calls: list[tuple[str, str, dict]] = []
         self.creates = 0
+        self.uploaded: list[bytes] = []
         self.fail_on_create = fail_on_create
 
     def __call__(self, method, url, *, headers, json_body=None, file=None, timeout=30.0):
@@ -51,6 +53,7 @@ class FakePostiz:
         if url.endswith("/integrations"):
             return 200, INTEGRATIONS
         if url.endswith("/upload"):
+            self.uploaded.append(file[1])
             return 200, {"id": f"m{len(self.calls)}", "path": f"https://postiz.local/uploads/{file[0]}"}
         self.creates += 1
         if self.fail_on_create == self.creates:
@@ -291,3 +294,181 @@ def test_plano_alterado_depois_da_aprovacao_recusa(approved):
     plan.write_text(plan.read_text(encoding="utf-8") + "\n# mudado\n", encoding="utf-8")
     with pytest.raises(postiz.PostizError, match="plano do run mudou depois da aprovação"):
         postiz.dispatch(run)
+
+
+# --------------------------------------------------------------------------- arte: só sai a que foi aprovada
+
+ARTE = "artifacts/arte-1.jpg"
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _art_post(**kw):
+    return _post(**{"ficheiros": [ARTE], "alt": ["Bicicleta na oficina"], **kw})
+
+
+@pytest.fixture
+def with_art(paused, approved):
+    """Run aprovado com uma imagem no pacote."""
+    def make(**kw):
+        (paused / ARTE).write_bytes(b"imagem aprovada")
+        return approved([_art_post(**kw)])
+    return make
+
+
+def _strip_art_from_approval(run):
+    path = run / "events.jsonl"
+    events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    for e in events:
+        ((e.get("payload") or {}).get("fingerprint") or {}).get("artifacts", {}).pop(ARTE, None)
+    path.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
+
+
+def _refused_without_network(run, match):
+    """Recusa a simular e a enviar, sem um único pedido ao Postiz."""
+    fake = FakePostiz()
+    with pytest.raises(postiz.PostizError, match=match):
+        postiz.dispatch(run)
+    with pytest.raises(postiz.PostizError, match=match):
+        postiz.dispatch(run, send=True, client=_client(fake))
+    assert fake.calls == []
+
+
+def test_arte_aprovada_segue_com_os_bytes_aprovados(with_art):
+    run = with_art(arte_sha256=[_sha(b"imagem aprovada")])
+    fake = FakePostiz()
+    assert postiz.dispatch(run)["contagens"] == {"simulado": 1}
+    assert postiz.dispatch(run, send=True, client=_client(fake))["contagens"] == {"enviado": 1}
+    assert fake.uploaded == [b"imagem aprovada"]
+    again = FakePostiz()
+    assert postiz.dispatch(run, send=True, client=_client(again))["contagens"] == {"ja_enviado": 1}
+    assert again.uploaded == [] and again.creates == 0
+
+
+def test_arte_trocada_depois_da_aprovacao_recusa(with_art):
+    run = with_art()
+    (run / ARTE).write_bytes(b"outra imagem")
+    _refused_without_network(run, "alterada depois da aprovação")
+
+
+def test_arte_sem_hash_na_aprovacao_recusa(with_art):
+    run = with_art(arte_sha256=[_sha(b"imagem aprovada")])  # o hash do pacote, sozinho, não chega
+    _strip_art_from_approval(run)
+    _refused_without_network(run, "a aprovação não regista a arte")
+
+
+@pytest.mark.parametrize("declared", [[], ["0" * 64], [_sha(b"imagem aprovada")] * 2])
+def test_hash_do_pacote_que_nao_bate_com_a_arte_aprovada_recusa(with_art, declared):
+    _refused_without_network(with_art(arte_sha256=declared), "não são os da arte aprovada")
+
+
+def test_arte_que_so_aparece_depois_da_aprovacao_recusa(approved):
+    run = approved([_art_post()])
+    (run / ARTE).write_bytes(b"imagem nunca vista")
+    _refused_without_network(run, "a aprovação não regista a arte")
+
+
+def test_arte_trocada_entre_o_pedido_e_a_decisao_obriga_a_rever(paused):
+    (paused / ARTE).write_bytes(b"imagem 1")
+    _write(paused, [_art_post()])
+    with pytest.raises(ApprovalError, match="mudou desde o pedido"):
+        resume_run(paused, decision="approve")  # o pedido renovado já tem a arte
+    (paused / ARTE).write_bytes(b"imagem 2")
+    with pytest.raises(ApprovalError, match="arte-1.jpg"):
+        resume_run(paused, decision="approve")
+    resume_run(paused, decision="approve")
+    fake = FakePostiz()
+    postiz.dispatch(paused, send=True, client=_client(fake))
+    assert fake.uploaded == [b"imagem 2"]
+
+
+@pytest.mark.parametrize("decision", [None, "reject"])
+def test_arte_sem_aprovacao_ou_recusada_nao_sai(paused, decision):
+    (paused / ARTE).write_bytes(b"imagem")
+    _write(paused, [_art_post(arte_sha256=[_sha(b"imagem")])])
+    if decision:
+        resume_run(paused, decision=decision)
+    _refused_without_network(paused, "não está concluído|sem aprovação")
+
+
+@pytest.mark.parametrize("kind", ["fora", "absoluto", "symlink", "pasta_symlink"])
+def test_arte_fora_do_run_nunca_e_lida_nem_enviada(paused, approved, tmp_path, kind):
+    outside = tmp_path / "fora"
+    outside.mkdir()
+    (outside / "segredo.jpg").write_bytes(b"segredo")
+    rel = {"fora": os.path.relpath(outside / "segredo.jpg", paused), "absoluto": str(outside / "segredo.jpg"),
+           "symlink": "artifacts/liga.jpg", "pasta_symlink": "artifacts/pasta/segredo.jpg"}[kind]
+    if kind == "symlink":
+        (paused / rel).symlink_to(outside / "segredo.jpg")
+    elif kind == "pasta_symlink":
+        (paused / "artifacts/pasta").symlink_to(outside, target_is_directory=True)
+    run = approved([_art_post(ficheiros=[rel])])
+    assert _sha(b"segredo") not in (run / "events.jsonl").read_text(encoding="utf-8")
+    fake = FakePostiz()
+    item = postiz.dispatch(run, send=True, client=_client(fake))["items"][0]
+    assert item["estado"] == "recusado" and "fora do run" in item["motivo"]
+    assert fake.uploaded == [] and fake.creates == 0
+
+
+def test_arte_trocada_por_ligacao_depois_da_aprovacao_nao_sai(with_art, tmp_path):
+    run = with_art()
+    (tmp_path / "outra.jpg").write_bytes(b"outra")
+    (run / ARTE).unlink()
+    (run / ARTE).symlink_to(tmp_path / "outra.jpg")
+    fake = FakePostiz()
+    assert postiz.dispatch(run, send=True, client=_client(fake))["contagens"] == {"recusado": 1}
+    assert fake.uploaded == [] and fake.creates == 0
+
+
+def test_arte_trocada_depois_de_validada_nao_sai(paused, approved):
+    """Troca o 2.º ficheiro entre a validação e o envio: nem o 1.º chega a subir, e os posts seguintes param."""
+    second = "artifacts/arte-2.jpg"
+    (paused / ARTE).write_bytes(b"imagem 1")
+    (paused / second).write_bytes(b"imagem 2")
+    run = approved([_art_post(ficheiros=[ARTE, second], alt=["a", "b"]), _post(rede="facebook")])
+
+    class Swap(FakePostiz):
+        def __call__(self, method, url, **kw):
+            if url.endswith("/integrations"):  # já depois da validação
+                (run / second).write_bytes(b"trocada")
+            return super().__call__(method, url, **kw)
+
+    fake = Swap()
+    report = postiz.dispatch(run, send=True, client=_client(fake))
+    assert [i["estado"] for i in report["items"]] == ["erro", "nao_enviado"]
+    assert "alterada depois da aprovação" in report["items"][0]["motivo"]
+    assert fake.uploaded == [] and fake.creates == 0
+
+
+def test_arte_trocada_durante_o_upload_envia_os_bytes_conferidos(paused, approved):
+    second = "artifacts/arte-2.jpg"
+    (paused / ARTE).write_bytes(b"imagem 1")
+    (paused / second).write_bytes(b"imagem 2")
+    run = approved([_art_post(ficheiros=[ARTE, second], alt=["a", "b"])])
+
+    class Swap(FakePostiz):
+        def __call__(self, method, url, **kw):
+            if url.endswith("/upload"):
+                (run / second).write_bytes(b"trocada")
+            return super().__call__(method, url, **kw)
+
+    fake = Swap()
+    postiz.dispatch(run, send=True, client=_client(fake))
+    assert fake.uploaded == [b"imagem 1", b"imagem 2"]
+
+
+def test_pacote_trocado_depois_de_conferido_nao_conta(approved, monkeypatch):
+    """O texto que segue é o dos bytes conferidos, mesmo que o ficheiro mude logo a seguir."""
+    run = approved([_post()])
+    original = postiz.evidence
+
+    def swap(run_dir):
+        ev = original(run_dir)
+        _write(run, [_post(legenda="Texto trocado")])
+        return ev
+
+    monkeypatch.setattr(postiz, "evidence", swap)
+    content = postiz.dispatch(run)["items"][0]["payload"]["posts"][0]["value"][0]["content"]
+    assert "Revisão de inverno" in content and "trocado" not in content
