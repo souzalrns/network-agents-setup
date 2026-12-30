@@ -5,28 +5,28 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 // deixa a guarda de SSRF real correr para os testes que nao sobrepoem o
 // mock; testes que precisam de uma resposta controlada usam
 // mockResolvedValueOnce/mockImplementationOnce.
+const { IP_PUBLICO } = vi.hoisted(() => ({ IP_PUBLICO: '93.184.215.14' }));
 vi.mock('undici', async (importOriginal) => {
   const actual = await importOriginal<typeof import('undici')>();
-  return { ...actual, fetch: vi.fn(actual.fetch) };
+  // IP público fictício -> servidor local, para testar redirects com a guarda real.
+  const buildConnector: typeof actual.buildConnector = (options) => {
+    const connect = actual.buildConnector(options);
+    return (o, cb) => connect(o.hostname === IP_PUBLICO ? { ...o, hostname: '127.0.0.1' } : o, cb);
+  };
+  return { ...actual, buildConnector, fetch: vi.fn(actual.fetch) };
 });
 
+import dns from 'dns';
+import http from 'http';
+import type { AddressInfo } from 'net';
 import { fetch as undiciFetch } from 'undici';
 import { createWebTools } from '../../packages/mcp/src/tools/built-in/web';
 
 function mockFetchOnce(html: string) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockResolvedValue({
-      text: async () => html,
-    })
-  );
+  vi.mocked(undiciFetch).mockResolvedValueOnce({ text: async () => html } as any);
 }
 
 describe('scrape_webpage — parser DOM em vez de regex (CodeQL / path A6)', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it('selector com meta-caracteres de regex não quebra a execução', async () => {
     mockFetchOnce('<html><head><title>T</title></head><body><p>ok</p></body></html>');
     const tools = createWebTools();
@@ -68,9 +68,8 @@ describe('scrape_webpage — parser DOM em vez de regex (CodeQL / path A6)', () 
   });
 
   it('erro real de rede não expõe detalhe interno (A18)', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockRejectedValue(new Error('connect ECONNREFUSED 10.0.0.5:443 at /internal/secret/module.ts:12'))
+    vi.mocked(undiciFetch).mockRejectedValueOnce(
+      new Error('connect ECONNREFUSED 10.0.0.5:443 at /internal/secret/module.ts:12')
     );
     const tools = createWebTools();
     const scrape = tools.find((t) => t.name === 'scrape_webpage')!;
@@ -89,6 +88,71 @@ describe('scrape_webpage — parser DOM em vez de regex (CodeQL / path A6)', () 
     const parsed = JSON.parse(result.content[0].text);
     expect(parsed.title).toBe('Sem selector');
     expect(parsed.matches).toBeUndefined();
+  });
+});
+
+describe('scrape_webpage — guarda de SSRF', () => {
+  const scrape = () => createWebTools().find((t) => t.name === 'scrape_webpage')!;
+  let server: http.Server;
+  let porta: number;
+  let pedidos: string[];
+
+  beforeEach(async () => {
+    vi.mocked(undiciFetch).mockClear();
+    pedidos = [];
+    server = http.createServer((req, res) => {
+      pedidos.push(req.url!);
+      if (req.url === '/interno') res.writeHead(302, { location: `http://127.0.0.1:${porta}/segredo` }).end();
+      else if (req.url === '/externo') res.writeHead(302, { location: '/pagina' }).end();
+      else res.end(`<title>${req.url}</title>`);
+    });
+    await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
+    porta = (server.address() as AddressInfo).port;
+    vi.spyOn(dns, 'lookup').mockImplementation(((host: string, cb: any) =>
+      cb(null, host === 'publico.test' ? IP_PUBLICO : '10.0.0.5', 4)) as any);
+  });
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    server.closeAllConnections();
+    await new Promise((ok) => server.close(ok));
+  });
+
+  it.each(['file:///etc/passwd', 'data:text/html,<title>x</title>', 'gopher://example.com'])(
+    'esquema não permitido é rejeitado antes de qualquer rede: %s',
+    async (url) => {
+      const result: any = await scrape().execute({ url });
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toMatch(/Scheme not allowed/);
+      expect(undiciFetch).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['http://169.254.169.254/latest/meta-data', 'http://127.0.0.1/', 'http://10.0.0.5/', 'http://2130706433/', 'http://interno.test/'])(
+    'endereço interno é bloqueado: %s',
+    async (url) => {
+      const result: any = await scrape().execute({ url });
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toMatch(/SSRF bloqueado/);
+    }
+  );
+
+  it('IPv6 interno é bloqueado', async () => {
+    const result: any = await scrape().execute({ url: `http://[::1]:${porta}/` });
+    expect(result.isError).toBe(true);
+    expect(pedidos).toEqual([]);
+  });
+
+  it('redirect de um site público para um endereço interno é bloqueado', async () => {
+    const result: any = await scrape().execute({ url: `http://publico.test:${porta}/interno` });
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toMatch(/SSRF bloqueado/);
+    expect(pedidos).toEqual(['/interno']);
+  });
+
+  it('redirect entre páginas públicas continua a funcionar', async () => {
+    const result: any = await scrape().execute({ url: `http://publico.test:${porta}/externo` });
+    expect(result.isError).toBeUndefined();
+    expect(JSON.parse(result.content[0].text).title).toBe('/pagina');
   });
 });
 
