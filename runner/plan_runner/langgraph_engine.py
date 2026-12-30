@@ -270,8 +270,8 @@ def run_plan_langgraph(
         for i, wave in enumerate(waves[:-1]):
             for b in waves[i + 1]:
                 preds = b.depends_on or [s.id for s in wave]
-                for p in preds:
-                    builder.add_edge(p, b.id)
+                # Lista = espera por todas; uma aresta por dependência arrancava o passo na primeira.
+                builder.add_edge(list(preds), b.id)
 
         for step in waves[-1]:
             builder.add_edge(step.id, END)
@@ -775,8 +775,8 @@ def resume_plan_langgraph(
         for i, wave in enumerate(waves[:-1]):
             for b in waves[i + 1]:
                 preds = b.depends_on or [s.id for s in wave]
-                for p in preds:
-                    builder.add_edge(p, b.id)
+                # Lista = espera por todas; uma aresta por dependência arrancava o passo na primeira.
+                builder.add_edge(list(preds), b.id)
 
         for step in waves[-1]:
             builder.add_edge(step.id, END)
