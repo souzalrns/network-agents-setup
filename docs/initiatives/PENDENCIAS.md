@@ -5,10 +5,10 @@
 > **Histórico** (notas de sessão, §7 histórico, §8 contradições, decisões já tomadas do §10, §11 aliases e §12 limites): [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md). Este ficheiro guarda só o que está vivo.
 >
 > **Contagens** (geradas: `cd runner && python -m plan_runner.pendencias --fix`; o CI falha se divergirem):
-> - **136 itens vivos** (§4): ABERTO 93, EM CURSO 15, BLOQUEADO 28;
+> - **139 itens vivos** (§4): ABERTO 95, EM CURSO 15, BLOQUEADO 29;
 > - **158 linhas de histórico** (no histórico, §7): 136 fechadas, 22 obsoletas;
 > - **44 contradições resolvidas** (no histórico, §8);
-> - **96 decisões** A/B/C: 96 tomadas (no histórico, §10) e **0 por decidir** (§10 abaixo).
+> - **98 decisões** A/B/C: 96 tomadas (no histórico, §10) e **2 por decidir** (§10 abaixo).
 
 ## 0. Como usar este documento
 
@@ -86,7 +86,7 @@
 | AU-, EX-, INIT-, SEC-, B*, A*, G*, H*, I*, J*, P*, U* | Séries antigas | Mantêm-se quando são únicas; quando colidem, a linha usa um ID novo e cita o antigo na coluna "IDs antigos" |
 
 
-## 4. Tabela única (136 itens vivos)
+## 4. Tabela única (139 itens vivos)
 
 Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → backlog (G/H/I).
 
@@ -145,6 +145,9 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 | M-007 | Item 13 (AI Findability: SEO, GEO, AEO) num só sítio: uma base de conhecimento, um guia e a medição como passo do Item 13. Os 4 agentes ficam com um papel cada: `seo_brief` (antes de escrever), `copy_answer_first` (a escrever), `critic_item13` (antes de publicar), `ai_visibility` (depois de publicar: medir e cruzar as perguntas com as páginas). Sem agentes novos. Inclui dar ao `ai_visibility` a lista real das páginas do site (sitemap) como entrada do plano, com teste que falha se a lista não chegar | DOC-ERRADO | ABERTO | CLAUDE | Média | — (decisão do maestro, 2026-11-05: opção A; executar depois do trabalho no site) | Conhecimento do Item 13 em 4 fontes, todas já na `knowledge_chunks` desde 2026-10 (SELECT de 2026-11-05: `docs/item-13-ai-findability.md` 22 chunks, `docs/knowledge/ai-findability.md` 9, `docs/knowledge/ai-visibility.md` 11, `docs/knowledge/marketing/multi-ai-findability.md` 5), contra o H-01; o PR #282 juntou o `docs/ops/AI-VISIBILITY.md`. `templates/areas/site-seo.plan.yaml:27-72` só passa o brief, sem inventário do site | — | VERIFICADO |
 | M-011 | Conselho com membros externos e saída em plano executável (decisão P-91 = A): os membros do `CouncilSession` passam a poder ser IAs externas (Claude, GPT, Grok, número ímpar, uma por fornecedor), cada uma a entregar a sua posição por ficheiro no repo a partir da sessão que o maestro já paga (sem chamadas por API pagas); o motor mantém anonimização, crítica às cegas, quórum, veto, dissidente e gate; o chairman passa a emitir também o plano YAML (escopo, decisões, passos, critério de pronto, o que fica fora) para o maestro aprovar e o Claude executar. Só em discussões estruturais, com tecto de tokens por sessão. O Execution Broker (M-001) fica de fora | FALTA-CONSTRUIR | EM CURSO | AMBOS | Média | Feito e fundido (#325, #326, #327): registo opcional de IAs, 3 ferramentas MCP, ponte manual, workflow `council.yml`, propostas para perguntas abertas. Primeiro uso real a 2026-11-25 (sessão `setup-estrutura-2`, 5 IAs, plano aprovado pelo maestro). Falta: PR de correções do primeiro uso (repetição do 503 do Gemini, decisões em aberto, avisos do gate) e, só se a ponte manual não chegar, MCP remoto (HTTP) para as IAs de chat; custo por IA externa só com aprovação explícita (regra: nada pago) | Decisão P-91 = A (maestro, 2026-11-25). Evidência: `runner/tests/test_council_external.py`, `test_council_mcp_tools.py`; sessão real `setup-estrutura-2` (branch `council-sessions`, `plan.yaml`). Base: `docs/ops/COUNCIL.md`, `config/councils.yaml`, `runner/plan_runner/council_session.py`; E §8.1–8.2 | — | VERIFICADO |
 | M-013 | Ronda por departamentos sobre a fila de decisões (continuação do M-012): um cartão por departamento com resumo de uma frase, estado (atenção / precisa de ti / sozinha) e contadores (feito, bloqueios, sem ti). No repo público os departamentos são configuráveis, com dados de exemplo fictícios; os departamentos e dados reais dos negócios ficam só na instância privada (`agent-network-mcp`), que também liga à fila | FALTA-CONSTRUIR | ABERTO | AMBOS | Média | Nada ainda: o M-012 entregou a fila, as regras e a autonomia (#362), mas não a ronda. Já existe `config/office.yaml` / `docs/ops/OFFICE.md` (escritório dos agentes): ver se serve de base antes de criar estrutura nova | Pedido do maestro (2026-12-03), a partir da "Sala de Direção" vista num reel. Base: `oss/hitlwright` 0.2.0 (#362) e o princípio de 24/11 (representar os departamentos sem criar agentes novos) | M-012 (continuação) | NÃO VERIFICADO |
+| M-014 | Contrato de driver por provedor com fluxo único de eventos para o hub multi-IA (Claude, GPT, Grok), com um adaptador por IA e erro isolado (um driver em falha não derruba os outros). Referência: OpenMausBot (`server/drivers/`, `server/contracts.ts`). Hoje o conselho externo (M-011) troca ficheiros por MCP, o que é barato e auditável mas não é tempo real | FALTA-DECIDIR | ABERTO | AMBOS | Baixa | Decisão §10 P-97. Regra: nada pago, sem chave de API no repo | README e visão geral do OpenMausBot (lidos a 2026-12-07, não o código); `docs/ops/COUNCIL.md`; `runner/plan_runner/council_providers.py` | — | NÃO VERIFICADO |
+| M-015 | Canal Telegram no gateway multi-plataforma (o utilizador conversa com o orquestrador pelo telemóvel). Só o adaptador, sem lógica de domínio; lista de utilizadores permitidos obrigatória; token do bot fora do repo. Referência: OpenClaw (canal Telegram) e OpenMausBot (app de acompanhamento) | FALTA-CONSTRUIR | ABERTO | AMBOS | Média | Decisão §10 P-98; o DEV cria o bot (token) e antes de operar vale o teste de intrusão profissional | `docs/architecture/multi-platform/adapters.md` (checklist por adapter) e `ARCHITECTURE.md`; docs do OpenClaw (Telegram: só token de bot, sem plugin) | — | NÃO VERIFICADO |
+| M-016 | Aprovação em lote ou confiança temporária no HITL, para evitar dezenas de cartões bloqueantes em tarefas longas (fraqueza apontada à aprovação por ação do OpenMausBot) | FALTA-CONSTRUIR | BLOQUEADO | CLAUDE | Baixa | Fases A.3 (lado TypeScript) e A.4 (fim-a-fim) do HITL por fechar | `docs/architecture/hitl/README.md`; análise técnica de terceiros sobre o OpenMausBot (não verificada) | — | NÃO VERIFICADO |
 | L4-1b | Teste real mínimo da L4 pela CLI (`remember` → `recall` → `promote` → `recall` → `forget`) | FALTA-TESTE | ABERTO | DEV | Média | `DATABASE_URL` | O:196; E:783; P §6 #9 | — | VERIFICADO |
 | L4-2 | Spike comparativo do mem0 (só padrões, não substitui a L4) | FALTA-DECIDIR | ABERTO | AMBOS | Baixa | Era "depois do F3" (E §9.2): o F3 só tem estacionados, por isso pode avançar. Só padrões do mem0, sem substituir a L4 (D3; revisão do EXECUTION-PLAN, 2026-10-07) | O:197; E:789 | J11 | VERIFICADO |
 | L4-3 | Ligar o MCP de produção à L4 | FALTA-LIGAR | ABERTO | AMBOS | Média | Era "depois do F5" (E §9.2): o F5 fechou a 2026-10-06, por isso pode avançar. Verificar o impacto no conector do Claude.ai, hoje sem tools (F0.6) (revisão do EXECUTION-PLAN, 2026-10-07) | O:198 | — | VERIFICADO |
@@ -319,9 +322,9 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 
 | Dono | N.º | IDs |
 |---|---:|---|
-| CLAUDE | 25 | F1b, F2-DISC-1, SEC-SCA-2, AUDITRON-1, AUDITRON-2, PLANWRIGHT-1, PLANWRIGHT-2, W-003, W-010, EX-B7, AU-22b, M-007, F3c-DESIGN-1, ING-008, ING-009, R-007, SKILL-SCOUT-2, S-006, AU-11b, RUNNER-WHY-1, TRADER-SIM-1, TRADER-RISK-1, OFFICE-A3, OFFICE-3D-1, COM-1 |
+| CLAUDE | 26 | F1b, F2-DISC-1, SEC-SCA-2, AUDITRON-1, AUDITRON-2, PLANWRIGHT-1, PLANWRIGHT-2, W-003, W-010, EX-B7, AU-22b, M-007, M-016, F3c-DESIGN-1, ING-008, ING-009, R-007, SKILL-SCOUT-2, S-006, AU-11b, RUNNER-WHY-1, TRADER-SIM-1, TRADER-RISK-1, OFFICE-A3, OFFICE-3D-1, COM-1 |
 | DEV | 67 | F0.6, F0.12, S27, S19, S21, S28, S32, A12, A13, A19, A22, EX-C3, EX-C4, AU-25, T-003, W-001, W-004, M-005, L4-1b, L4-4, Q-001, E-001, M7, G6, E15, FLAKE-1, G1.2, G1.3, G1.4, G1.6, G1.7, G1.8, G1.9, G1.10, G1.11, G1.12, G1.13, G1.14, G2.3, G2.4, G3.1, G3.2, G3.3, G4.1, G4.2, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-004, T-005, S-003, F3b-VAL-1, ING-010, ING-011, GOV-PRIV-2, S-005 |
-| AMBOS | 44 | F3, F6, R-001, AU-44, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, B2b, B2c, A9, B16, B1-bis-C, T-001, T-002, M-001, M-002, M-003, M-004, M-006, M-011, M-013, L4-2, L4-3, Q-002, E-002, AU-36, INIT-093, G1.1, G2.1, S-004, F3-MCP-1, E-004, R-008, R-009, R-010, SKILL-EXT-1, SKILL-SCOUT-3, GOV-42001-1, GOV-RET-2, ING-012, OFFICE-A2, OFFICE-A4, OFFICE-VOZ-1 |
+| AMBOS | 46 | F3, F6, R-001, AU-44, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, B2b, B2c, A9, B16, B1-bis-C, T-001, T-002, M-001, M-002, M-003, M-004, M-006, M-011, M-013, M-014, M-015, L4-2, L4-3, Q-002, E-002, AU-36, INIT-093, G1.1, G2.1, S-004, F3-MCP-1, E-004, R-008, R-009, R-010, SKILL-EXT-1, SKILL-SCOUT-3, GOV-42001-1, GOV-RET-2, ING-012, OFFICE-A2, OFFICE-A4, OFFICE-VOZ-1 |
 
 **Só do DEV, sem código** (refeito na revisão de 2026-10-07; a lista anterior citava merges e SELECTs já feitos):
 - **GOV-PRIV-2** (opcional): reescrever o histórico do MCP para tirar a transcrição antiga;
@@ -342,11 +345,11 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 |---|---:|---|
 | Crítica | 0 |  |
 | Alta | 10 | F3, G1.1, G1.3, G1.4, G1.7, G1.11, G1.14, G2.1, G2.3, G2.4 |
-| Média | 54 | F0.6, F6, AU-44, S27, S19, S32, AUDITRON-1, PLANWRIGHT-1, B2b, B2c, A9, A13, A22, EX-C3, EX-C4, B1-bis-C, W-001, W-004, EX-B7, M-001, M-002, M-005, M-006, M-007, M-011, M-013, L4-1b, L4-3, Q-001, Q-002, E-001, E-002, AU-36, M7, INIT-093, FLAKE-1, G1.2, G1.8, G1.9, G4.1, G4.2, T-004, S-004, F3-MCP-1, F3b-VAL-1, ING-009, R-010, SKILL-SCOUT-2, GOV-42001-1, S-006, OFFICE-A2, OFFICE-A3, OFFICE-A4, COM-1 |
-| Baixa | 72 | F0.12, F1b, F2-DISC-1, R-001, S21, S28, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, SEC-SCA-2, AUDITRON-2, PLANWRIGHT-2, A12, A19, B16, AU-25, T-001, T-002, T-003, W-003, W-010, AU-22b, M-003, M-004, L4-2, L4-4, G6, E15, G1.6, G1.10, G1.12, G1.13, G3.1, G3.2, G3.3, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-005, S-003, F3c-DESIGN-1, E-004, ING-008, ING-010, ING-011, R-007, R-008, R-009, SKILL-EXT-1, SKILL-SCOUT-3, GOV-RET-2, GOV-PRIV-2, S-005, AU-11b, ING-012, RUNNER-WHY-1, TRADER-SIM-1, TRADER-RISK-1, OFFICE-3D-1, OFFICE-VOZ-1 |
+| Média | 55 | F0.6, F6, AU-44, S27, S19, S32, AUDITRON-1, PLANWRIGHT-1, B2b, B2c, A9, A13, A22, EX-C3, EX-C4, B1-bis-C, W-001, W-004, EX-B7, M-001, M-002, M-005, M-006, M-007, M-011, M-013, M-015, L4-1b, L4-3, Q-001, Q-002, E-001, E-002, AU-36, M7, INIT-093, FLAKE-1, G1.2, G1.8, G1.9, G4.1, G4.2, T-004, S-004, F3-MCP-1, F3b-VAL-1, ING-009, R-010, SKILL-SCOUT-2, GOV-42001-1, S-006, OFFICE-A2, OFFICE-A3, OFFICE-A4, COM-1 |
+| Baixa | 74 | F0.12, F1b, F2-DISC-1, R-001, S21, S28, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, SEC-SCA-2, AUDITRON-2, PLANWRIGHT-2, A12, A19, B16, AU-25, T-001, T-002, T-003, W-003, W-010, AU-22b, M-003, M-004, M-014, M-016, L4-2, L4-4, G6, E15, G1.6, G1.10, G1.12, G1.13, G3.1, G3.2, G3.3, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-005, S-003, F3c-DESIGN-1, E-004, ING-008, ING-010, ING-011, R-007, R-008, R-009, SKILL-EXT-1, SKILL-SCOUT-3, GOV-RET-2, GOV-PRIV-2, S-005, AU-11b, ING-012, RUNNER-WHY-1, TRADER-SIM-1, TRADER-RISK-1, OFFICE-3D-1, OFFICE-VOZ-1 |
 
-**Por estado:** ABERTO 93 · EM CURSO 15 · BLOQUEADO 28.
-**NÃO VERIFICADO (4):** S27, A22, T-003, M-013.
+**Por estado:** ABERTO 95 · EM CURSO 15 · BLOQUEADO 29.
+**NÃO VERIFICADO (7):** S27, A22, T-003, M-013, M-014, M-015, M-016.
 
 ## 7. Histórico (158 linhas: 136 FECHADO, 22 OBSOLETO)
 
@@ -376,6 +379,8 @@ Movido para [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md) (H-01, 2026-1
 
 | # | Decisão | A | B | C | Recomendada |
 |---|---|---|---|---|---|
+| P-97 | M-014: contrato de driver por provedor para o hub multi-IA | **A:** ADR curto com o contrato de evento e de driver (só documento, custo zero) | **B:** implementar já os drivers (Claude, GPT, Grok) | **C:** descartar e manter a troca de ficheiros do conselho (M-011) | **A (RECOMENDADA):** o M-011 já funciona e custa zero; o contrato escrito evita refazer quando o hub avançar, sem gastar tokens nem criar código sem uso. Evidência: `runner/tests/test_council_external.py` |
+| P-98 | M-015: primeiro canal móvel do orquestrador | **A:** Telegram, com lista de utilizadores permitidos, atrás de uma flag desligada por omissão | **B:** só a Web UI e adiar o móvel | **C:** WhatsApp (QR e mais estado em disco) | **A (RECOMENDADA):** gratuito, só precisa de um token de bot e já tem desenho em `docs/architecture/multi-platform/adapters.md`; o WhatsApp guarda mais estado e é menos adequado a um repo público |
 
 > As 96 decisões já tomadas estão em [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md) §10. Aqui ficam só as que estão **por decidir**.
 
