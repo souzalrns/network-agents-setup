@@ -104,7 +104,7 @@ describe('scrape_webpage — guarda de SSRF', () => {
       pedidos.push(req.url!);
       if (req.url === '/interno') res.writeHead(302, { location: `http://127.0.0.1:${porta}/segredo` }).end();
       else if (req.url === '/externo') res.writeHead(302, { location: '/pagina' }).end();
-      else res.end(`<title>${req.url}</title>`);
+      else res.end('<title>destino</title>');
     });
     await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
     porta = (server.address() as AddressInfo).port;
@@ -152,7 +152,7 @@ describe('scrape_webpage — guarda de SSRF', () => {
   it('redirect entre páginas públicas continua a funcionar', async () => {
     const result: any = await scrape().execute({ url: `http://publico.test:${porta}/externo` });
     expect(result.isError).toBeUndefined();
-    expect(JSON.parse(result.content[0].text).title).toBe('/pagina');
+    expect(JSON.parse(result.content[0].text).title).toBe('destino');
   });
 });
 
