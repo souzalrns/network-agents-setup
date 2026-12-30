@@ -24,7 +24,7 @@
 // Funções Públicas etc.) ficam pendentes de verificação antes de reentrar na lista.
 
 import axios from 'axios';
-import * as cheerio from 'cheerio';
+import { loadHtml } from '@network-agents/mcp';
 import { prisma } from '../db';
 
 interface LawData {
@@ -95,11 +95,11 @@ export class PortugueseLawIngestor {
     try {
       const response = await axios.get(url);
       const html = response.data;
-      const $ = cheerio.load(html);
+      const textos = loadHtml(html);
 
-      const title = $('h1.titulo').text().trim() || law.titleOverride || `${law.type} n.º ${law.number}/${law.year}`;
-      const content = $('div.conteudo').text().trim() || 'Conteúdo não disponível';
-      const summary = $('div.ementa').text().trim() || content.slice(0, 200);
+      const title = textos('h1.titulo').join('').trim() || law.titleOverride || `${law.type} n.º ${law.number}/${law.year}`;
+      const content = textos('div.conteudo').join('').trim() || 'Conteúdo não disponível';
+      const summary = textos('div.ementa').join('').trim() || content.slice(0, 200);
 
       const tags = this.getTags(law);
 
