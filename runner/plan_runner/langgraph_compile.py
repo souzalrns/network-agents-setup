@@ -101,9 +101,9 @@ def build_graph(plan: Plan, *, node_runner: Any):
         # Correct approach: for each step in nxt, add edges from each of its depends_on
         for b in nxt:
             preds = b.depends_on or [s.id for s in wave]
-            for p in preds:
-                if p in {s.id for s in plan.steps}:
-                    builder.add_edge(p, b.id)
+            preds = [p for p in preds if p in {s.id for s in plan.steps}]
+            # Lista = espera por todas; uma aresta por dependência arrancava o passo na primeira.
+            builder.add_edge(preds, b.id)
 
     # last wave -> END
     for step in waves[-1]:
