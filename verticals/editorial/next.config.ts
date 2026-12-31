@@ -18,6 +18,10 @@ const config: NextConfig = {
     }, {
       source: "/redacao/:path*",
       headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }],
+    }, {
+      // o script vive em /redacao/, mas o âmbito inclui a própria página /redacao
+      source: "/redacao/sw.js",
+      headers: [{ key: "Service-Worker-Allowed", value: "/redacao" }],
     }];
   },
 };

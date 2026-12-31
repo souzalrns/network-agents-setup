@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { InstallCard } from "@/components/pwa";
 import { Flash } from "@/components/ui";
 import { currentUser } from "@/lib/auth";
 import { loginAction } from "../actions";
@@ -24,6 +25,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </form>
         <p className="muted" style={{ fontSize: 13, margin: 0 }}>Esqueceste a palavra-passe? Pede à direção um link de recuperação (Equipa → a tua ficha).</p>
       </div>
+      <InstallCard />
     </main>
   );
 }

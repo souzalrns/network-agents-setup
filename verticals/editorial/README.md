@@ -18,6 +18,7 @@ O estado e as decisões por tomar estão no `PENDENCIAS.md` (item **E-005**, dec
 | Quadro de pautas com movimentação segura (arrastar só para destinos permitidos; «Mover para…») | `pautas/board.tsx` | `tests/e2e/board.mjs` |
 | Atividade, filtros e paginação | `/redacao/atividade`, `pautas/page.tsx`, `listActivity`, `countStoriesTx` | `tests/queries.test.ts` |
 | Telemóvel: menu em `<dialog>`, sem transbordo, equipa numa linha por pessoa | `src/components/nav.tsx`, `globals.css`, `equipa/[id]` | `tests/e2e/mobile.mjs` |
+| Redação instalável (PWA): manifesto e ícones a partir da marca, service worker só de rede (nada fica no aparelho), aviso sem ligação | `src/app/redacao/layout.tsx`, `manifest.webmanifest/`, `icone/`, `src/components/pwa.tsx`, `public/redacao/sw.js` | `tests/e2e/pwa.mjs` |
 | Validação da configuração inicial | `db/validate-seed.mjs` (`npm run db:validate`) | `tests/seed.test.ts` |
 | Recuperar a palavra-passe sem email (link de uso único, 24 h, gerado pela direção) | `0007`, `src/lib/accounts.ts`, `/redacao/recuperar/[token]` | `tests/operations.test.ts`, `tests/e2e/operations.mjs` |
 | Biblioteca de média na própria base (redução no browser, tipo confirmado pelos bytes, legenda e crédito) | `0007`, `src/lib/media.ts`, `/redacao/media`, `/media/[id]` | idem |
@@ -92,7 +93,7 @@ docker run -d --name editorial-pg -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:554
 npm test                 # 108 testes: isolamento, fluxo, integridade (R1–R8), rascunhos, radar, agentes, Postiz…
 npm run typecheck
 # no browser, numa base PRÓPRIA e descartável (editorial_e2e): migra, semeia o exemplo, arranca next start
-npm run build && npm run test:e2e   # fluxo 30, telemóvel 12, editor com duas pessoas 19, quadro 9
+npm run build && npm run test:e2e   # fluxo 30, telemóvel 12, editor com duas pessoas 19, quadro 9, operação 14, PWA 14
 npm run db:validate      # valida a configuração inicial antes de semear
 ```
 

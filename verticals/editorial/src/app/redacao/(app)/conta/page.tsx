@@ -1,3 +1,4 @@
+import { InstallCard } from "@/components/pwa";
 import { Flash } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/context";
@@ -19,6 +20,7 @@ export default async function Conta({ searchParams }: { searchParams: Promise<Re
           <div><button className="btn primary" type="submit">Mudar</button></div>
         </form>
       </section>
+      <InstallCard />
     </>
   );
 }
