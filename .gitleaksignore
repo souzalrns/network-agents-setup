@@ -46,3 +46,7 @@ fb297ad1fd66b369344e5376eedde9dac4f4a257:runner/tests/test_setup_close_runs.py:g
 # projecto editorial (ramo claude/bode-editorial-planning-0k7bem, ainda fora da main). Nunca
 # foi usada em nenhum sítio real. Reescrever o histórico exigiria force-push (proibido).
 678be5e43490012844927b997da9aa874b9aace8:verticals/editorial/README.md:generic-api-key:53
+#
+# O Bode (2027-01-01, PR #417): falso positivo. Texto de exemplo do README ('pelo-menos-…-caracteres' no lugar da
+# palavra-passe). Nunca foi um segredo. O README actual gera o valor com openssl; só este commit do PR o tem.
+08a6f020506f4892d592a83a4c9b441d8ca48a1c:verticals/editorial/README.md:generic-api-key:78

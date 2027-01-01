@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- .",
+  "regions": [
+    "fra1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/radar",
+      "schedule": "17 5 * * *"
+    },
+    {
+      "path": "/api/cron/publicar",
+      "schedule": "47 5 * * *"
+    },
+    {
+      "path": "/api/cron/copia",
+      "schedule": "17 4 * * *"
+    }
+  ]
+}
