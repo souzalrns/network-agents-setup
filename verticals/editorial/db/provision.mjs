@@ -77,3 +77,19 @@ if (seedFile) run("seed.mjs", { EDITORIAL_MIGRATION_URL: owner, EDITORIAL_SEED_F
 else if (!process.env.EDITORIAL_SEED_JSON && !process.env.EDITORIAL_SEED_URL && !process.env.EDITORIAL_SEED_FILE) {
   console.log("[preparação] sem EDITORIAL_SEED_JSON, EDITORIAL_SEED_URL nem EDITORIAL_SEED_FILE: sem sementeira.");
 }
+
+// Confirma que a conta de direcção da configuração existe e tem esse papel (a entrada pelo painel depende dela).
+// Só diz sim ou não: nunca o email.
+if (process.env.EDITORIAL_ADMIN_EMAIL && process.env.EDITORIAL_DEFAULT_PUBLICATION) {
+  const c = postgres(owner, { max: 1, onnotice: () => {} });
+  try {
+    const [hit] = await c`select m.role::text as role from editorial.memberships m
+      join editorial.users u on u.id = m.user_id join editorial.publications p on p.id = m.publication_id
+      where u.email = ${process.env.EDITORIAL_ADMIN_EMAIL.trim().toLowerCase()} and u.disabled_at is null
+        and p.slug = ${process.env.EDITORIAL_DEFAULT_PUBLICATION} and m.role in ('admin', 'director')`;
+    const [n] = await c`select count(*)::int as total, count(*) filter (where state = 'published')::int as pub from editorial.stories`;
+    console.log(`[preparação] conta de direcção: ${hit ? `pronta (${hit.role})` : "EM FALTA"}; peças: ${n.total}, publicadas: ${n.pub}.`);
+  } finally {
+    await c.end();
+  }
+}

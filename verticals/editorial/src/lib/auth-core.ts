@@ -25,9 +25,24 @@ export async function login(email: string, password: string, publicationSlug?: s
     select * from editorial.auth_user_by_email(${email.trim().toLowerCase()})`;
   const ok = await verifyPassword(password, user?.password_hash ?? DUMMY);
   if (!user || !ok) return { ok: false, reason: "credentials" };
-  const pubs = await sql<{ publication_id: string; slug: string }[]>`select * from editorial.auth_memberships(${user.id})`;
+  return openSession(user, publicationSlug);
+}
+
+/**
+ * Entrada a partir do Command: a identidade já foi confirmada por um bilhete de uso único (src/lib/command.ts).
+ * Só serve a conta de direcção da configuração, e só se ela tiver esse papel na publicação pedida.
+ */
+export async function loginFromCommand(email: string, publicationSlug: string): Promise<LoginResult> {
+  const [user] = await db()<{ id: string; name: string }[]>`
+    select id, name from editorial.auth_user_by_email(${email.trim().toLowerCase()})`;
+  return user ? openSession(user, publicationSlug, ["admin", "director"]) : { ok: false, reason: "credentials" };
+}
+
+async function openSession(user: { id: string; name: string }, publicationSlug?: string, roles?: Role[]): Promise<LoginResult> {
+  const sql = db();
+  const pubs = await sql<{ publication_id: string; slug: string; role: Role }[]>`select * from editorial.auth_memberships(${user.id})`;
   const pub = publicationSlug ? pubs.find((p) => p.slug === publicationSlug) : pubs[0];
-  if (!pub) return { ok: false, reason: "no_access" };
+  if (!pub || (roles && !roles.includes(pub.role))) return { ok: false, reason: "no_access" };
   const token = newToken();
   const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);
   await sql`select editorial.auth_session_create(${tokenHash(token)}, ${user.id}, ${pub.publication_id}, ${expires})`;

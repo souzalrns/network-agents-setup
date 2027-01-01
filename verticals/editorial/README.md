@@ -19,6 +19,7 @@ O estado e as decisões por tomar estão no `PENDENCIAS.md` (item **E-005**, dec
 | Atividade, filtros e paginação | `/redacao/atividade`, `pautas/page.tsx`, `listActivity`, `countStoriesTx` | `tests/queries.test.ts` |
 | Telemóvel: menu em `<dialog>`, sem transbordo, equipa numa linha por pessoa | `src/components/nav.tsx`, `globals.css`, `equipa/[id]` | `tests/e2e/mobile.mjs` |
 | Redação instalável (PWA): manifesto e ícones a partir da marca, service worker só de rede (nada fica no aparelho), aviso sem ligação | `src/app/redacao/layout.tsx`, `manifest.webmanifest/`, `icone/`, `src/components/pwa.tsx`, `public/redacao/sw.js` | `tests/e2e/pwa.mjs` |
+| Entrada da direcção a partir do painel (bilhete de uso único, 60 s, confirmado de servidor para servidor) | `src/lib/command.ts`, `/redacao/entrar/command` | `tests/command.test.ts` |
 | Validação da configuração inicial | `db/validate-seed.mjs` (`npm run db:validate`) | `tests/seed.test.ts` |
 | Recuperar a palavra-passe sem email (link de uso único, 24 h, gerado pela direção) | `0007`, `src/lib/accounts.ts`, `/redacao/recuperar/[token]` | `tests/operations.test.ts`, `tests/e2e/operations.mjs` |
 | Biblioteca de média na própria base (redução no browser, tipo confirmado pelos bytes, legenda e crédito) | `0007`, `src/lib/media.ts`, `/redacao/media`, `/media/[id]` | idem |
@@ -106,6 +107,7 @@ npm run db:validate      # valida a configuração inicial antes de semear
 | `EDITORIAL_DEFAULT_PUBLICATION` | Slug servido quando o domínio do pedido não corresponde a nenhuma publicação |
 | `EDITORIAL_SITE_URL` | Endereço público canónico (sitemap, partilhas, Postiz) |
 | `CRON_SECRET` | Segredo (24+ caracteres) das tarefas `/api/cron/publicar` e `/api/cron/radar` |
+| `EDITORIAL_COMMAND_URL` | Opcional (https): o painel de direcção que pode abrir a redacção com um bilhete de uso único. Sem ela, essa entrada não existe |
 | `GEMINI_API_KEY` | Opcional: liga o passo com modelo dos agentes. Sem ela, só a parte determinística |
 | `EDITORIAL_LLM_MODEL`, `EDITORIAL_AGENT_MAX_USD`, `EDITORIAL_AGENT_MAX_CALLS`, `EDITORIAL_AGENT_MAX_OUTPUT_TOKENS` | Modelo e limites por execução (omissão: `gemini-2.5-flash-lite`, 0,05 USD, 3 chamadas, 1024 tokens) |
 | `POSTIZ_API_URL`, `POSTIZ_API_KEY` | Opcional: o Postiz da redação. Sem elas, o envio simula |
