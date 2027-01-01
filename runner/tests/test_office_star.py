@@ -80,7 +80,7 @@ def test_snapshot_real_do_repo_converte_sem_erro(tmp_path):
     from plan_runner.office import snapshot
     f = Fake()
     rep = os_.StarBridge("http://h", "k", tmp_path / "s.json", f).sync(snapshot(Path(__file__).resolve().parents[2], []))
-    assert rep["joined"] == 90 and rep["untracked_skipped"] == 21 and rep["errors"] == []   # 111 = 90 do runner + 21 só do MCP
+    assert rep["joined"] == 94 and rep["untracked_skipped"] == 21 and rep["errors"] == []   # 115 = 94 do runner + 21 só do MCP
 
 
 def test_sinal_de_vida_reenvia_o_que_nao_mudou_depois_do_intervalo(tmp_path):

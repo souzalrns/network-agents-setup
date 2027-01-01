@@ -65,7 +65,7 @@ flowchart LR
 | Config validation | Areas, agents, councils and capabilities validated in CI | [`areas.py`](./runner/plan_runner/areas.py) |
 | Skill usage | Every `step_started` event records which skill file the step loaded, so skill usage is measured from the audit log | [`skills.py`](./runner/plan_runner/skills.py) (`skill_ref`) |
 
-**Domain packs, not special agents.** 90 runtime agents and 125 skills (Markdown) are organised by domain (marketing, design, engineering, security, meta…). A domain plugs in through `config/areas.yaml` and plan templates in [`docs/orchestration/`](./docs/orchestration/), without changing the engine. Every count comes from the config files: [`docs/generated/INVENTORY.md`](./docs/generated/INVENTORY.md) (CI fails if a number here drifts).
+**Domain packs, not special agents.** 94 runtime agents and 129 skills (Markdown) are organised by domain (marketing, design, engineering, security, meta…). A domain plugs in through `config/areas.yaml` and plan templates in [`docs/orchestration/`](./docs/orchestration/), without changing the engine. Every count comes from the config files: [`docs/generated/INVENTORY.md`](./docs/generated/INVENTORY.md) (CI fails if a number here drifts).
 
 ## Engineering quality
 
@@ -115,14 +115,6 @@ python -m plan_runner run ../docs/orchestration/marketing/templates/examples/seo
 # Approve the gate and finish the run
 python -m plan_runner resume ../pilots/demo --decision approve
 ```
-
-**Footprint (measured, not promised):** about 12 MB of tracked files, 10 direct Python dependencies (about 17 MB installed, 33 packages in total) and a stub run in under a second using about 55 MB of RAM. `python scripts/setup_footprint.py` re-measures it on your machine; `--check` fails if it grows past the ceilings in [`docs/ops/FOOTPRINT-BASELINE.json`](./docs/ops/FOOTPRINT-BASELINE.json).
-
-**Local model (no paid key):** `--worker local` runs steps on Ollama, llama.cpp or any OpenAI-compatible server on your own machine, at zero cost. See [`docs/ops/LOCAL-WORKER.md`](./docs/ops/LOCAL-WORKER.md).
-
-**Minimal install:** `pip install -e .` installs the core only (6 small packages, about 23 MB). Heavier parts are opt-in extras: `.[langgraph]`, `.[mcp]`, `.[memory]`, `.[eval]`, `.[web]`.
-
-**Low-capacity profile:** agent memory can live in one SQLite file (`L4_SQLITE=memory.db`), no Postgres needed. See [`docs/ops/EDGE-PROFILE.md`](./docs/ops/EDGE-PROFILE.md).
 
 Inspect `../pilots/demo/status.json` (final state), `events.jsonl` (the full audit log) and `artifacts/`. Full CLI reference: [`runner/README.md`](./runner/README.md).
 
