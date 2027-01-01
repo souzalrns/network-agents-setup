@@ -17,6 +17,8 @@ export default async function Pagina({ params }: P) {
   return (
     <article className="article">
       <h1>{p.title}</h1>
+      {/* renderMarkdown passa tudo por sanitize-html */}
+      {/* nosemgrep: react-dangerouslysetinnerhtml */}
       <div className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(p.body) }} />
     </article>
   );

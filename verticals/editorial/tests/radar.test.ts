@@ -192,7 +192,7 @@ describe("pedido seguro aos feeds", () => {
       .toMatchObject({ kind: "error", reason: "private_address" });
     expect(await safeFetch("https://radar-a.pt/r0", { allowlist: ALLOW, fetchImpl: impl, resolve: publicDns }))
       .toMatchObject({ kind: "error", reason: "too_many_redirects" });
-    expect(calls.some((c) => c.url.includes("atacante.com") || c.url.startsWith("http:") || c.url.includes("interno."))).toBe(false);
+    expect(calls.some((c) => new URL(c.url).hostname === "atacante.com" || c.url.startsWith("http:") || c.url.includes("interno."))).toBe(false);
     expect(calls.every((c) => c.headers["user-agent"] === USER_AGENT)).toBe(true);
     expect(USER_AGENT).toBe("EditorialRadar/0.1 (+https://example.invalid/radar)");
   });
@@ -258,7 +258,7 @@ describe("relevância e temas", () => {
 
   it("fica entre 0 e 100, usa prefixos e aceita listas próprias", () => {
     expect(scoreItem({ title: "Nada a ver" }).relevance).toBe(0);
-    const tudo = DEFAULT_TOPICS.flatMap((t) => t.keywords.map((k) => k.replace("*", ""))).join(" ");
+    const tudo = DEFAULT_TOPICS.flatMap((t) => t.keywords.map((k) => k.replaceAll("*", ""))).join(" ");
     expect(scoreItem({ title: tudo, excerpt: tudo, tier: "primary" }).relevance).toBe(100);
     expect(scoreItem({ title: "Novo ano universitário" }).topics).toContain("universidade");
     expect(scoreItem({ title: "Ele ia ao cinema" }).matches.map((m) => m.keyword)).toEqual(["cinema"]); // «ia» não é IA

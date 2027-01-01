@@ -103,6 +103,8 @@ export class GeminiClient implements LlmClient {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
       usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
     };
+    // não há chaves de objecto aqui
+    // nosemgrep: no-stringify-keys
     const text = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("");
     return {
       text,

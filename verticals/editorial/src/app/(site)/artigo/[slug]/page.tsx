@@ -58,6 +58,8 @@ export default async function Artigo({ params }: P) {
   ];
   return (
     <article className="article">
+      {/* JSON com «<» escapado */}
+      {/* nosemgrep: react-dangerouslysetinnerhtml */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ArticleView a={{ ...s, updated_label: updated ? `Atualizado ${fmtDateTime(s.updated_at)}` : null }} />
       {a.refs.length > 0 && (

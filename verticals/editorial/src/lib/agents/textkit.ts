@@ -58,6 +58,8 @@ export function clip(s: string, max = 160): string {
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Expressão para uma lista de termos como palavras inteiras (sem acentos, minúsculas: usar com `fold`). */
+// os termos são escapados: só alternativas literais
+// nosemgrep: detect-non-literal-regexp
 export const termsRe = (terms: string[]) => new RegExp(`(?<![\\p{L}\\p{N}])(${terms.map((t) => esc(fold(t))).join("|")})(?![\\p{L}\\p{N}])`, "gu");
 
 // ---------------------------------------------------------------- atribuição e marcas de incerteza

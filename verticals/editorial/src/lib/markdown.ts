@@ -14,8 +14,12 @@ function dialect(md: string): string {
   return (md ?? "").split("\n").map((line) => {
     const t = line.trim();
     const yt = t.match(/^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,20})(?:[&?#]\S*)?$/);
+    // só [\w-]; e tudo passa por sanitize-html em renderMarkdown
+    // nosemgrep: html-in-template-string
     if (yt) return `<figure class="embed"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="Vídeo" loading="lazy" allowfullscreen></iframe></figure>`;
     const vm = t.match(/^https:\/\/(?:www\.)?vimeo\.com\/(\d{4,12})$/);
+    // só algarismos; e tudo passa por sanitize-html em renderMarkdown
+    // nosemgrep: html-in-template-string
     if (vm) return `<figure class="embed"><iframe src="https://player.vimeo.com/video/${vm[1]}" title="Vídeo" loading="lazy" allowfullscreen></iframe></figure>`;
     return line;
   }).join("\n");
@@ -24,6 +28,8 @@ function dialect(md: string): string {
 function figures(html: string): string {
   return html.replace(/<p>\s*<img src="([^"]+)" alt="([^"]*)"(?: title="([^"]*)")?\s*\/?>\s*<\/p>/g, (_m, src: string, alt: string, credit?: string) => {
     const cap = [alt, credit ? `Fotografia: ${credit}` : ""].filter(Boolean).join(" ");
+    // valores já escapados pelo marked; e tudo passa por sanitize-html em renderMarkdown
+    // nosemgrep: html-in-template-string
     return `<figure><img src="${src}" alt="${alt}">${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
   });
 }

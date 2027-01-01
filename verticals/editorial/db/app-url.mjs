@@ -1,15 +1,15 @@
 // Ligação da aplicação (papel editorial_app) quando só existe a ligação do dono (ex.: integração Neon do Vercel,
 // que cria DATABASE_URL e DATABASE_URL_UNPOOLED). A palavra-passe do editorial_app é DERIVADA da do dono
-// (sha256), por isso não há segredo novo para guardar: o passo de preparação e a aplicação calculam a mesma.
+// (scrypt), por isso não há segredo novo para guardar: o passo de preparação e a aplicação calculam a mesma.
 // Partilhado por db/provision.mjs e src/lib/db.ts.
-import { createHash } from "node:crypto";
+import { scryptSync } from "node:crypto";
 
 export const APP_ROLE = "editorial_app";
 
 /** Palavra-passe do editorial_app derivada da ligação do dono. */
 export function derivedAppPassword(ownerUrl) {
   const u = new URL(ownerUrl);
-  return createHash("sha256").update(`editorial_app:${decodeURIComponent(u.password)}:${u.hostname}`).digest("base64url");
+  return scryptSync(decodeURIComponent(u.password), `editorial_app:${u.hostname}`, 32).toString("base64url");
 }
 
 /** A mesma base e o mesmo servidor (pooled, se houver), mas com o papel editorial_app. */

@@ -29,4 +29,7 @@ export async function ticketIsValid(ticket: string, fetcher: typeof fetch = fetc
 
 /** Só caminhos simples da redacção: nunca outro sítio, nem de volta à entrada. */
 export const landing = (path: string | null): string =>
-  path && /^\/redacao(\/[a-z-]+)*$/.test(path) && !path.startsWith("/redacao/entrar") ? path : "/redacao";
+  {
+  const [root, area, ...rest] = (path ?? "").split("/").slice(1);
+  return root === "redacao" && area && area !== "entrar" && !rest.length && /^[a-z-]+$/.test(area) ? `/redacao/${area}` : "/redacao";
+};

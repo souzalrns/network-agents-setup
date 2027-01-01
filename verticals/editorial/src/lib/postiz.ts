@@ -39,6 +39,8 @@ export function httpTransport(url = process.env.POSTIZ_API_URL, key = process.en
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// escapeHtml em cada linha
+// nosemgrep: html-in-template-string
 const toHtml = (text: string) => text.split("\n").filter((l) => l.trim()).map((l) => `<p>${escapeHtml(l)}</p>`).join("");
 
 export function buildPayload(item: { channel: string; content: Record<string, unknown> }, integrationId: string, siteUrl: string) {

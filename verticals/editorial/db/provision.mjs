@@ -18,6 +18,11 @@ if (process.env.EDITORIAL_PROVISION !== "1") {
   console.log("[preparação] EDITORIAL_PROVISION não está a 1: nada a fazer.");
   process.exit(0);
 }
+// Uma pré-visualização (outro ramo) usa a mesma base: nunca lhe aplica migrações nem muda o papel.
+if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
+  console.log("[preparação] pré-visualização: a base não é tocada.");
+  process.exit(0);
+}
 const here = dirname(fileURLToPath(import.meta.url));
 const owner = ownerDatabaseUrl();
 if (!owner) {

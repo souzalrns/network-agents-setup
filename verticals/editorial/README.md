@@ -75,7 +75,7 @@ npm run db:migrate
 psql "$EDITORIAL_MIGRATION_URL" -c "alter role editorial_app login password 'escolhe-uma'"
 # publicação (ficheiro de configuração da marca) e primeira conta de administração
 EDITORIAL_SEED_FILE=config/seed.example.json \
-EDITORIAL_ADMIN_EMAIL=tu@exemplo.pt EDITORIAL_ADMIN_PASSWORD='pelo-menos-10-caracteres' \
+EDITORIAL_ADMIN_EMAIL=tu@exemplo.pt EDITORIAL_ADMIN_PASSWORD="$(openssl rand -base64 18)" \
 npm run db:seed
 # aplicação (ligação do papel editorial_app)
 export EDITORIAL_DATABASE_URL=postgres://editorial_app:escolhe-uma@127.0.0.1:5432/editorial
