@@ -17,7 +17,7 @@
     "test:e2e": "node tests/e2e/all.mjs"
   },
   "dependencies": {
-    "@vercel/blob": "2.9.0",
+    "@vercel/blob": "3.0.1",
     "diff": "9.0.0",
     "fast-xml-parser": "^5.2.5",
     "marked": "^16.0.0",
@@ -34,7 +34,7 @@
     "@types/react-dom": "^19.0.0",
     "@types/sanitize-html": "^2.16.0",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "^4.1.11"
   },
   "engines": {
     "node": ">=20"
