@@ -13,3 +13,8 @@ The post-trade review method (review.py: process graded apart from outcome, cost
 ticket, one finding per trade, weekly summary) is adapted from the Trade Reviewer skill of
 HyperGrok (https://github.com/galleonlabs/hypergrok-trading-desk, commit cdce564,
 skills/desk-post-trade-review), Copyright (c) 2026 Galleon Labs, MIT License. No code was copied.
+
+The look-ahead check (lookahead.py: replace everything after a cut with random data and require the same
+decisions before it) follows the idea of Risk-Aware Trading Agents
+(https://github.com/jackson-cmd/risk-aware-trading-agents, commit 41d15cb, research/experiment.py),
+Copyright (c) 2026 Risk-Aware Trading Agents contributors, MIT License. No code was copied.

@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- Look-ahead check (`lookahead.py`, on by default in `backtest`): replays the run with an invented future after
+  up to 16 cuts, two futures each, and reports `pass` / `leak` / `not_repeatable` / `inconclusive`; a leak exits
+  with code 3. Paper only, no network. Idea from Risk-Aware Trading Agents (MIT); own implementation.
 - Post-trade review `economia-trader review` (`review.py`): per trade, the process graded apart from
   the outcome (clean / minor / major break, by stage), the result in R and money after fees, entry and
   exit slippage against the ticket, and one finding; per ISO week, hit rate, expectancy in R, largest

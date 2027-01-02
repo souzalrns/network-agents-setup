@@ -161,6 +161,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--config", help="run config JSON: forecast_horizon / thresholds for --forecast")
     p.add_argument("--strategy", choices=["sma", "grid"], default="sma")
     p.add_argument("--grid-config", help="grid config JSON (see examples/grid.example.json) for --strategy grid")
+    p.add_argument(
+        "--no-lookahead-check",
+        action="store_true",
+        help="skip the look-ahead check (the run is repeated with an invented future; exit code 3 if it peeks)",
+    )
     kronos_args(p)
 
     p = sub.add_parser("tune", help="Walk-forward parameter search on history (paper); nothing is traded")
@@ -310,6 +315,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
 
+def _sma_factory(fast: int, slow: int) -> Any:
+    return lambda _bars: sma_cross(fast, slow)
+
+
 def _run(args: argparse.Namespace) -> int:
     if args.cmd == "ticker":
         t = make_exchange(args.exchange, Mode.PAPER).ticker(args.symbol)
@@ -330,6 +339,13 @@ def _run(args: argparse.Namespace) -> int:
             )
             return run.summary()
 
+        def peeks(factory: Any) -> dict[str, Any]:
+            if args.no_lookahead_check:
+                return {"verdict": "not_run", "detail": "skipped with --no-lookahead-check"}
+            from .lookahead import check_lookahead
+
+            return check_lookahead(factory, bars, symbol=args.symbol.upper(), limits=limits, cash=args.cash).summary()
+
         if args.strategy == "grid":
             from .grid import GridConfig, buy_and_hold, grid_strategy
 
@@ -345,9 +361,11 @@ def _run(args: argparse.Namespace) -> int:
             grid = bt(grid_strategy(anchored, limits))
             sma = bt(sma_cross(args.fast, args.slow))
             hold = buy_and_hold(bars, args.cash, limits.fee_rate)
+            look = peeks(lambda b: grid_strategy(gcfg.anchor(b[0].close), limits))
             _print(
                 {
                     "bars": len(bars),
+                    "lookahead": look,
                     "levels": [str(p) for p in anchored.prices()],
                     "stop": str(anchored.stop),
                     "grid": grid,
@@ -359,19 +377,25 @@ def _run(args: argparse.Namespace) -> int:
                     },
                 }
             )
-            return 0
+            return 3 if look["verdict"] == "leak" else 0
 
-        base = bt(sma_cross(args.fast, args.slow))
+        factory = _sma_factory(args.fast, args.slow)
+        base = bt(factory(bars))
+        look = peeks(factory)
+        peeked = 3 if look["verdict"] == "leak" else 0
         if not args.forecast:
-            _print({"bars": len(bars), **base})
-            return 0
+            _print({"bars": len(bars), **base, "lookahead": look})
+            return peeked
         from .forecast import compare_summaries, with_forecast_confirm
+
+        # each replay would call the model again, so only the base strategy is checked, and the output says so
+        look = {**look, "scope": "base strategy only; the forecast model is not checked"}
 
         cfg = _run_config(args.config)
         test = bt(with_forecast_confirm(sma_cross(args.fast, args.slow), _kronos(args, cfg)))
         cmp = compare_summaries(base, test)
-        _print({"bars": len(bars), "sem_previsao": base, "com_previsao": test, "comparacao": cmp})
-        return 0
+        _print({"bars": len(bars), "sem_previsao": base, "com_previsao": test, "comparacao": cmp, "lookahead": look})
+        return peeked
 
     if args.cmd == "tune":
         from .tune import walk_forward

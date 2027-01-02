@@ -75,6 +75,13 @@ economia-trader kill --reason "drill"     # blocks every new order, all modes
 economia-trader verify-journal .economia-trader/journal.jsonl
 ```
 
+`backtest` also checks the strategy for **look-ahead**: it replays the run with everything after a cut replaced by
+an invented future (one that jumps up, one that drops) and the decisions before the cut must not change. The
+result is in `lookahead.verdict`: `pass`, `leak` (exit code 3: the result is not evidence), `not_repeatable` or
+`inconclusive`. A pass is not a promise of returns, and data that does not come from the bars (a file, a model
+trained on that period) is out of its reach. In Python:
+`check_lookahead(lambda bars: my_strategy(bars), bars, symbol=..., limits=...)`.
+
 Live approvals use the [hitlwright](../hitlwright) contract: the first attempt writes a request
 under `.economia-trader/approvals/<client_order_id>/`; a human answers with
 `hitlwright decide <dir> <id> --response approve --by user:you`; the next attempt goes through.
