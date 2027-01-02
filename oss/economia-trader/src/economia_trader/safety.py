@@ -6,7 +6,8 @@
              to *this* order (default: deny), and a key verified without withdraw permission.
 
 Every mode is stopped by the kill switch (a file, or ECONOMIA_TRADER_KILL=1) and by a risk
-assessment that did not approve. Real orders are therefore off by default and need a human.
+assessment that did not approve *this exact order today*: another symbol, side, quantity, price, stop
+or target, or another day (UTC), needs a new assessment. Real orders are therefore off by default and need a human.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from .contracts import OrderIntent, RiskAssessment, to_dict
+from .contracts import OrderIntent, RiskAssessment, now_iso, to_dict
 
 ENV_ALLOW_TESTNET = "ECONOMIA_TRADER_ALLOW_TESTNET"
 ENV_LIVE = "ECONOMIA_TRADER_LIVE"
@@ -119,6 +120,10 @@ def authorize(
         raise ExecutionBlocked("kill_switch", f"kill switch engaged ({kill_switch.path} or {ENV_KILL}=1)")
     if not assessment.approved or assessment.proposal_id != intent.proposal_id:
         raise ExecutionBlocked("risk", "no matching approved risk assessment")
+    if assessment.fingerprint != intent.fingerprint:
+        raise ExecutionBlocked("risk_changed", "the order is not the one the risk engine approved; assess it again")
+    if assessment.valid_on != now_iso()[:10]:
+        raise ExecutionBlocked("risk_expired", f"the risk assessment is from {assessment.valid_on}; assess it again")
     if mode is Mode.PAPER:
         return
     if mode is Mode.TESTNET:

@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- A risk PASS covers one exact order on one UTC day: the gate compares symbol, side, quantity, price, stop and target
+  with what was approved (`risk_changed`, `risk_expired`). New `risk-check` (journals the verdict, sends nothing) and
+  `trade --require-review`. Idea from Jake Schincariol's day-trader-skill (MIT); own implementation.
 - `economia-trader simulate` (`simulate.py`): one trade idea played 10,000 times on blocks of the symbol's own past
   moves, trend removed, after fees and slippage; odds of target / stop / neither, worst cases and losing streaks.
   Paper only. Ideas from two MIT "day-trader-skill" packs (see NOTICE); own implementation.

@@ -75,6 +75,20 @@ economia-trader kill --reason "drill"     # blocks every new order, all modes
 economia-trader verify-journal .economia-trader/journal.jsonl
 ```
 
+A risk **PASS is for one exact order, on one day** (UTC). The gate refuses an order whose symbol, side, quantity,
+price, stop or target differ from what the risk engine approved (`risk_changed`), or approved on another day
+(`risk_expired`). When the review and the order are separate steps, `risk-check` journals the verdict without sending
+anything, and `trade --require-review` refuses unless that same order passed today, under the same limits:
+
+```bash
+economia-trader risk-check --symbol BTCUSDT --side buy --qty 0.0005 --stop 60000 --target 66000 --limits limits.json
+economia-trader trade --mode paper --require-review \
+                      --symbol BTCUSDT --side buy --qty 0.0005 --stop 60000 --target 66000 --limits limits.json
+```
+
+A PASS opens nothing by itself: the order is assessed again at the current price and every other lock still applies.
+The target is part of the reviewed order but is not sent to the exchange.
+
 `backtest` also checks the strategy for **look-ahead**: it replays the run with everything after a cut replaced by
 an invented future (one that jumps up, one that drops) and the decisions before the cut must not change. The
 result is in `lookahead.verdict`: `pass`, `leak` (exit code 3: the result is not evidence), `not_repeatable` or

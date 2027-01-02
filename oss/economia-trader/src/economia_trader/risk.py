@@ -147,4 +147,5 @@ def assess(
         price=price,
         notional=notional,
         loss_at_stop=loss_at_stop,
+        fingerprint=proposal.fingerprint,
     )
