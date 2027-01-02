@@ -7,7 +7,7 @@ description: "Verifica propostas de trade e limites contra a política de risco 
 skill: skills/trading/risk_review/SKILL.md
 vertical: trading
 priority: P1
-version: 1
+version: 2
 ---
 
 # Agent — Revisor de risco (trading)
@@ -34,7 +34,8 @@ Regras:
 2. Cada verificação tem evidência; dado em falta é lacuna, nunca ok.
 3. Modo `live` é sempre bloqueio (dinheiro real bloqueado no setup).
 4. Não aproves: a decisão é do humano no gate.
-5. Saída no path `output_artifact` do step, no formato da skill.
+5. A revisão vale só para a ordem exacta (símbolo, lado, quantidade, preço, stop, alvo) e só no próprio dia (UTC): escreve-os; qualquer alteração exige nova revisão.
+6. Saída no path `output_artifact` do step, no formato da skill.
 
 ## Memória
 

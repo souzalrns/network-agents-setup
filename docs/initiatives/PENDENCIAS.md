@@ -5,8 +5,8 @@
 > **Histórico** (notas de sessão, §7 histórico, §8 contradições, decisões já tomadas do §10, §11 aliases e §12 limites): [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md). Este ficheiro guarda só o que está vivo.
 >
 > **Contagens** (geradas: `cd runner && python -m plan_runner.pendencias --fix`; o CI falha se divergirem):
-> - **140 itens vivos** (§4): ABERTO 95, EM CURSO 16, BLOQUEADO 29;
-> - **160 linhas de histórico** (no histórico, §7): 138 fechadas, 22 obsoletas;
+> - **139 itens vivos** (§4): ABERTO 94, EM CURSO 16, BLOQUEADO 29;
+> - **161 linhas de histórico** (no histórico, §7): 139 fechadas, 22 obsoletas;
 > - **44 contradições resolvidas** (no histórico, §8);
 > - **102 decisões** A/B/C: 97 tomadas (no histórico, §10) e **5 por decidir** (§10 abaixo).
 
@@ -86,7 +86,7 @@
 | AU-, EX-, INIT-, SEC-, B*, A*, G*, H*, I*, J*, P*, U* | Séries antigas | Mantêm-se quando são únicas; quando colidem, a linha usa um ID novo e cita o antigo na coluna "IDs antigos" |
 
 
-## 4. Tabela única (140 itens vivos)
+## 4. Tabela única (139 itens vivos)
 
 Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → backlog (G/H/I).
 
@@ -226,7 +226,6 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 | AU-11b | Remover os modelos Prisma da t6 (`KnowledgeSource`/`KnowledgeChunk`) num PR à parte: um só dono do DDL (`scripts/rag_schema.sql`) | FALTA-CONSTRUIR | ABERTO | CLAUDE | Baixa | — (P-11 = A, 2026-10-07). Antes de remover, confirmar que o `packages/memory` não os usa | §10 P-11; AU-11 (§7, #76: comentário de legado) | — | VERIFICADO |
 | ING-012 | Upstream `microsoft/markitdown`: issue com os 2 achados reproduzíveis (um PDF ilegível volta em bruto pelo conversor de texto; uma tabela DOCX sem `w:tblHeader` sai com o cabeçalho vazio) e os geradores das fixtures; o PR só depois da resposta dos maintainers e com o CLA da Microsoft | FALTA-CONSTRUIR | ABERTO | AMBOS | Baixa | Publicar, na conta do DEV, o comentário preparado em `docs/ops/upstream/MARKITDOWN-UPSTREAM.md` §3 (acção pública; esta sessão não tem acesso ao repo upstream) | §10 P-22 = Sim (2026-10-07; opção B, issue primeiro); fixtures do T6b e do T6c; **verificado a 2026-10-07 com o MarkItDown 0.1.8:** os 2 achados reproduzem-se. O da tabela DOCX já está reportado na [#2157](https://github.com/microsoft/markitdown/issues/2157) (aberta; o PR #2160 trata só do escape, não do cabeçalho), por isso uma issue nova seria duplicada. Opções A/B/C em `docs/ops/upstream/MARKITDOWN-UPSTREAM.md` §2; **RECOMENDADA B:** comentário na #2157 com a reprodução e a oferta de PR para o cabeçalho; o achado do `.pdf` em texto fica só na documentação (o adapter já se protege) | — | VERIFICADO |
 | RUNNER-WHY-1 | `plan_runner why <run> <passo>`: num só relatório, o que influenciou um passo (skill, grounding, hits do L5 com autoridade e data, `repo_files`, chamadas de tools com fontes, input do passo anterior), a partir do que o run já grava | FALTA-CONSTRUIR | ABERTO | CLAUDE | Baixa | — (ideia extraída, sem dependências novas) | EXTRAIR do `agentfootprint` (footprintjs, MIT; TypeScript, 373 versões em 6,5 meses, 1 mantenedor: não se instala). Os dados já existem: `events.jsonl`, `result.json → meta.context/meta.repo_files/meta.sources` (F3-ART-1), `knowledge_context.md`. Decisão do maestro 2026-10-23 (opção A) | — | VERIFICADO |
-| TRADER-RISK-1 | `risk_review` (pack F6): o PASS do risco vale só para a ordem exacta (impressão digital: símbolo, lado, qtd., preço, stop, alvo) e só no próprio dia; qualquer alteração exige nova verificação | FALTA-CONSTRUIR | ABERTO | CLAUDE | Baixa | — (só paper; nunca live; reforça o gate, não dá autonomia) | Padrão de `trader-risk/check.py` + `trader-broker/ticket.py` em [`Jakeschincariol/day-trader-skill` @ `3d0f4ef`](https://github.com/Jakeschincariol/day-trader-skill/tree/3d0f4ef) (MIT), auditado a 2026-10-26 (P-88) | — | VERIFICADO |
 | OFFICE-A2 | Eventos do runner no Supabase (tabela só de acréscimo, só metadados, RLS sem políticas para `anon`/`authenticated`, Realtime) para o escritório ao vivo | FALTA-CONSTRUIR | ABERTO | AMBOS | Média | O SQL em produção e as credenciais do runner são do maestro | Proposta em `docs/ops/OFFICE.md` §6 (não aplicada); o SQL final vai em `scripts/migrations/` com query de controlo | — | VERIFICADO |
 | OFFICE-A3 | Escritório 2D com 3 níveis (empresa → departamento → lugar) a ler o snapshot do OFFICE-A1; avatares estilo cápsula (originais) | FALTA-CONSTRUIR | EM CURSO | CLAUDE | Média | v0 com merge no #241 (`72d7a60`); falta a versão ao vivo, que depende do OFFICE-A2. **P-85 = A:** até lá a página gera-se dos runs e não se publica; ao vivo, vai para o agent-network-mcp com login, junto com o OFFICE-A4 | **v0 (2026-10-24):** `runner/plan_runner/office_html.py` + `python -m plan_runner.office --html OUT [--label] RUN_DIR...`: HTML autónomo (sem rede, sem JS), todos os agentes nos 3 níveis, estado sempre em texto, modo escuro; 3 testes em `test_office.py`. Ensaio com os 9 planos de exemplo em stub: 8 agentes "precisa de ti" (os gates), 74 à espera, 21 sem telemetria. Protótipo de desenho no canvas privado do maestro | — | VERIFICADO |
 | OFFICE-A4 | Caixa "precisa de ti": aprovar ou recusar gates a partir do escritório, com autenticação e registo de auditoria; o escritório não executa nada, a acção passa pelo router/MCP | FALTA-CONSTRUIR | BLOQUEADO | AMBOS | Média | Autenticação do escritório por decidir (decisão a propor no §10 quando o A3 existir) + OFFICE-A2 | Os gates já são eventos reais (`human_gate_requested`/`human_gate_resolved`, `plan_runner/hitl.py`) | — | VERIFICADO |
@@ -324,7 +323,7 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 
 | Dono | N.º | IDs |
 |---|---:|---|
-| CLAUDE | 26 | F1b, F2-DISC-1, SEC-SCA-2, AUDITRON-1, AUDITRON-2, PLANWRIGHT-1, PLANWRIGHT-2, W-003, W-010, EX-B7, AU-22b, M-007, M-016, E-006, F3c-DESIGN-1, ING-008, ING-009, R-007, SKILL-SCOUT-2, S-006, AU-11b, RUNNER-WHY-1, TRADER-RISK-1, OFFICE-A3, OFFICE-3D-1, COM-1 |
+| CLAUDE | 25 | F1b, F2-DISC-1, SEC-SCA-2, AUDITRON-1, AUDITRON-2, PLANWRIGHT-1, PLANWRIGHT-2, W-003, W-010, EX-B7, AU-22b, M-007, M-016, E-006, F3c-DESIGN-1, ING-008, ING-009, R-007, SKILL-SCOUT-2, S-006, AU-11b, RUNNER-WHY-1, OFFICE-A3, OFFICE-3D-1, COM-1 |
 | DEV | 67 | F0.6, F0.12, S27, S19, S21, S28, S32, A12, A13, A19, A22, EX-C3, EX-C4, AU-25, T-003, W-001, W-004, M-005, L4-1b, L4-4, Q-001, E-001, M7, G6, E15, FLAKE-1, G1.2, G1.3, G1.4, G1.6, G1.7, G1.8, G1.9, G1.10, G1.11, G1.12, G1.13, G1.14, G2.3, G2.4, G3.1, G3.2, G3.3, G4.1, G4.2, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-004, T-005, S-003, F3b-VAL-1, ING-010, ING-011, GOV-PRIV-2, S-005 |
 | AMBOS | 47 | F3, F6, R-001, AU-44, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, B2b, B2c, A9, B16, B1-bis-C, T-001, T-002, M-001, M-002, M-003, M-004, M-006, M-011, M-013, M-014, M-015, E-005, L4-2, L4-3, Q-002, E-002, AU-36, INIT-093, G1.1, G2.1, S-004, F3-MCP-1, E-004, R-008, R-009, R-010, SKILL-EXT-1, SKILL-SCOUT-3, GOV-42001-1, GOV-RET-2, ING-012, OFFICE-A2, OFFICE-A4, OFFICE-VOZ-1 |
 
@@ -348,12 +347,12 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 | Crítica | 0 |  |
 | Alta | 11 | F3, E-005, G1.1, G1.3, G1.4, G1.7, G1.11, G1.14, G2.1, G2.3, G2.4 |
 | Média | 55 | F0.6, F6, AU-44, S27, S19, S32, AUDITRON-1, PLANWRIGHT-1, B2b, B2c, A9, A13, A22, EX-C3, EX-C4, B1-bis-C, W-001, W-004, EX-B7, M-001, M-002, M-005, M-006, M-007, M-011, M-013, M-015, L4-1b, L4-3, Q-001, Q-002, E-001, E-002, AU-36, M7, INIT-093, FLAKE-1, G1.2, G1.8, G1.9, G4.1, G4.2, T-004, S-004, F3-MCP-1, F3b-VAL-1, ING-009, R-010, SKILL-SCOUT-2, GOV-42001-1, S-006, OFFICE-A2, OFFICE-A3, OFFICE-A4, COM-1 |
-| Baixa | 74 | F0.12, F1b, F2-DISC-1, R-001, S21, S28, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, SEC-SCA-2, AUDITRON-2, PLANWRIGHT-2, A12, A19, B16, AU-25, T-001, T-002, T-003, W-003, W-010, AU-22b, M-003, M-004, M-014, M-016, E-006, L4-2, L4-4, G6, E15, G1.6, G1.10, G1.12, G1.13, G3.1, G3.2, G3.3, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-005, S-003, F3c-DESIGN-1, E-004, ING-008, ING-010, ING-011, R-007, R-008, R-009, SKILL-EXT-1, SKILL-SCOUT-3, GOV-RET-2, GOV-PRIV-2, S-005, AU-11b, ING-012, RUNNER-WHY-1, TRADER-RISK-1, OFFICE-3D-1, OFFICE-VOZ-1 |
+| Baixa | 73 | F0.12, F1b, F2-DISC-1, R-001, S21, S28, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, SEC-SCA-2, AUDITRON-2, PLANWRIGHT-2, A12, A19, B16, AU-25, T-001, T-002, T-003, W-003, W-010, AU-22b, M-003, M-004, M-014, M-016, E-006, L4-2, L4-4, G6, E15, G1.6, G1.10, G1.12, G1.13, G3.1, G3.2, G3.3, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-005, S-003, F3c-DESIGN-1, E-004, ING-008, ING-010, ING-011, R-007, R-008, R-009, SKILL-EXT-1, SKILL-SCOUT-3, GOV-RET-2, GOV-PRIV-2, S-005, AU-11b, ING-012, RUNNER-WHY-1, OFFICE-3D-1, OFFICE-VOZ-1 |
 
-**Por estado:** ABERTO 95 · EM CURSO 16 · BLOQUEADO 29.
+**Por estado:** ABERTO 94 · EM CURSO 16 · BLOQUEADO 29.
 **NÃO VERIFICADO (7):** S27, A22, T-003, M-013, M-014, M-015, M-016.
 
-## 7. Histórico (160 linhas: 138 FECHADO, 22 OBSOLETO)
+## 7. Histórico (161 linhas: 139 FECHADO, 22 OBSOLETO)
 
 Movido para [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md) (H-01, 2026-10-25).
 

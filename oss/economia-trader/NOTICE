@@ -23,4 +23,5 @@ The one-trade simulation (simulate.py: thousands of runs on blocks of past moves
 first, losing streaks over 100 trades) follows the ideas of two separate packs named day-trader-skill:
 https://github.com/maverickmaltin/day-trader-skill (commit b85c173), Copyright (c) 2026 Maverick Maltin, and
 https://github.com/Jakeschincariol/day-trader-skill (commit 3d0f4ef), Copyright (c) 2026 Jake Schincariol,
-both MIT License. No code was copied.
+both MIT License. No code was copied. The risk PASS that covers one exact order on one day (risk_pass.py, safety.py)
+follows the idea of the second pack (trader-risk, trader-broker).

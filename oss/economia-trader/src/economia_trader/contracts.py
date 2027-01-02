@@ -8,6 +8,7 @@ journal round-trips exactly. Timestamps are ISO-8601 UTC strings.
 
 from __future__ import annotations
 
+import hashlib
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -40,6 +41,27 @@ def dec(value: Any) -> Decimal:
     if not out.is_finite():
         raise ValueError(f"not a finite number: {value!r}")
     return out
+
+
+def canonical(value: Decimal | None) -> str:
+    """One spelling per number (0.10 and 0.1 are the same price), without rounding."""
+    if value is None:
+        return "-"
+    text = format(value, "f")
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+def order_fingerprint(
+    symbol: str,
+    side: str,
+    qty: Decimal,
+    price: Decimal | None,
+    stop: Decimal | None,
+    target: Decimal | None,
+) -> str:
+    """Identifies one exact order: change any of the six and it is another order. No price = market."""
+    text = "|".join([symbol.upper(), side, *(canonical(v) for v in (qty, price, stop, target))])
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 def to_dict(record: Any) -> dict[str, Any]:
@@ -112,6 +134,10 @@ class TradeProposal:
         if self.side not in ("buy", "sell"):
             raise ValueError(f"side must be buy|sell, got {self.side!r}")
 
+    @property
+    def fingerprint(self) -> str:
+        return order_fingerprint(self.symbol, self.side, self.qty, self.entry_price, self.stop_loss, self.take_profit)
+
 
 @dataclass(frozen=True)
 class RiskAssessment:
@@ -122,6 +148,8 @@ class RiskAssessment:
     notional: Decimal
     loss_at_stop: Decimal
     created_at: str = field(default_factory=now_iso)
+    fingerprint: str = ""  # the exact order this verdict is about; empty covers nothing
+    valid_on: str = field(default_factory=lambda: now_iso()[:10])  # UTC day; a new day needs a new assessment
 
 
 @dataclass(frozen=True)
@@ -135,10 +163,16 @@ class OrderIntent:
     price: Decimal | None = None
     proposal_id: str = ""
     client_order_id: str = field(default_factory=partial(new_id, "et", 20))
+    stop_loss: Decimal | None = None
+    take_profit: Decimal | None = None
 
     def __post_init__(self) -> None:
         if self.order_type == "limit" and self.price is None:
             raise ValueError("limit order needs a price")
+
+    @property
+    def fingerprint(self) -> str:
+        return order_fingerprint(self.symbol, self.side, self.qty, self.price, self.stop_loss, self.take_profit)
 
 
 @dataclass(frozen=True)

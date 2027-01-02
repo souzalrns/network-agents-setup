@@ -101,13 +101,14 @@
 > - `docs/architecture/EXECUTION-PLAN.md` (E): continua a ser o **plano** (o que fazer e porquê); só o seu estado passa para aqui.
 >
 
-## 7. Histórico (160 linhas: 138 FECHADO, 22 OBSOLETO)
+## 7. Histórico (161 linhas: 139 FECHADO, 22 OBSOLETO)
 
 Mais recente primeiro. Uma linha pode agrupar IDs fechados pelo mesmo PR ou decisão (separados por `/`). Às 4 colunas pedidas acrescentam-se 2 (`Estado final` e `Nota`).
 
 
 | ID | Título | Fechado em | PR / evidência | Estado final | Nota |
 |---|---|---|---|---|---|
+| TRADER-RISK-1 | O PASS do risco vale só para a ordem exacta (símbolo, lado, qtd., preço, stop, alvo) e só no próprio dia (UTC); qualquer alteração exige nova verificação | 2027-01-02 | `oss/economia-trader/src/economia_trader/{safety,risk_pass}.py`, `tests/test_risk_pass.py`; `skills/trading/risk_review/SKILL.md` v2; `docs/knowledge/trading/risk-policy.md` | FECHADO | O gate recusa `risk_changed` / `risk_expired`; `risk-check` regista a verificação no journal sem enviar nada; `trade --require-review` exige-a (opção, desligada por omissão). Não abre nenhum modo nem substitui a decisão humana. A mesma ordem pode repetir-se no próprio dia; no runner a validade é regra escrita da skill, não código. Ideia de `Jakeschincariol/day-trader-skill` (MIT), sem código copiado |
 | TRADER-SIM-1 | `economia-trader simulate`: uma ideia de operação jogada 10 000 vezes sobre os movimentos passados do próprio símbolo (sem a tendência, com taxas e derrapagem): % de alvo / stop / nenhum, piores casos e sequência de perdas | 2027-01-02 | `oss/economia-trader/src/economia_trader/simulate.py`, `tests/test_simulate.py` (18 testes) | FECHADO | Só simulação, nunca live. É medição de risco, não previsão. Modelo: `maverickmaltin/day-trader-skill` @ `b85c173` e `Jakeschincariol/day-trader-skill` @ `3d0f4ef` (MIT), só as ideias; nenhum foi instalado. Por omissão usa as 24 barras seguintes; testado com séries sintéticas, por correr com dados reais da exchange |
 | TRADER-LOOK-1 | economia-trader: verificação de look-ahead no `backtest` (repete a simulação com um futuro inventado depois de vários cortes; se a decisão anterior ao corte mudar, a estratégia usa dados do futuro e o comando sai com código 3) | 2027-01-02 | `oss/economia-trader/src/economia_trader/lookahead.py`, `tests/test_lookahead.py` (15 testes) | FECHADO | Só simulação, nunca live. Ideia do Risk-Aware Trading Agents (MIT, `41d15cb`), sem código copiado. Limites: não vê dados que não venham das barras; com `--forecast` só verifica a estratégia base; o `tune` ainda não a corre |
 | GOV-LOCAL-1 | Contrato local mínimo de governança (P-93 = B): política allow/approve/deny, grafo de delegação, recibos com hash encadeado; nos motores nativo e LangGraph; `enforce` por omissão; os 3 módulos MOCK de `packages/core` (Security, Compliance, Data) corrigidos | 2026-11-26 | #331, #332; `runner/tests/test_governance_local.py`, `tests/unit/{Security,Compliance,Data}*.test.ts` | FECHADO | Limite conhecido: sem âncora externa, quem escreve na pasta refaz a cadeia (ver `GOVERNANCE.md` §9). AGT/Cedar/AgentMesh ficam como adaptadores opcionais futuros, sem item vivo |

@@ -107,6 +107,8 @@ class Trader:
             order_type="limit" if proposal.entry_price is not None else "market",
             price=proposal.entry_price,
             proposal_id=proposal.id,
+            stop_loss=proposal.stop_loss,
+            take_profit=proposal.take_profit,
         )
         try:
             authorize(

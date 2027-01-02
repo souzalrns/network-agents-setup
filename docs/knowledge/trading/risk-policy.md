@@ -29,6 +29,10 @@ Não há valores por omissão para dinheiro: um ficheiro de limites sem `max_ord
 
 Uma compra sem stop-loss é recusada. A perda no stop tem de caber no `max_loss_per_trade` **e** no que resta do `max_daily_loss` do dia.
 
+## Validade de uma verificação de risco
+
+O PASS do risco vale só para a ordem exacta (símbolo, lado, quantidade, preço, stop e alvo) e só no próprio dia (UTC). Qualquer alteração exige nova verificação. O gate recusa a ordem diferente (`risk_changed`) e a de outro dia (`risk_expired`). `economia-trader risk-check` regista a verificação no journal sem enviar nada; `trade --require-review` só avança se essa mesma ordem passou hoje, com os mesmos limites. O PASS não substitui a decisão humana nem os outros travões.
+
 ## Âmbito da v0.1
 
 Só spot, só posições longas, sem alavancagem. Fora: futuros, margem, short, opções. Na MEXC spot o stop fica do lado do cliente (o venue não tem stop no exchange) e o journal regista-o (`stop_client_side`).

@@ -13,6 +13,8 @@
     economia-trader check-key --exchange bybit --mode testnet          # needs <EX>_API_KEY/SECRET
     economia-trader trade    --exchange bybit --mode paper --symbol BTCUSDT --side buy --qty 0.001 \\
                              --stop 60000 --limits limits.json
+    economia-trader risk-check --symbol BTCUSDT --side buy --qty 0.001 --stop 60000 --limits limits.json
+                             # PASS for that exact order, today only; `trade --require-review` demands it
     economia-trader gate     --mode live                               # what would block an order now
     economia-trader kill [--reason ...] | unkill                       # the kill switch
     economia-trader verify-journal .economia-trader/journal.jsonl
@@ -36,7 +38,6 @@ import argparse
 import json
 import sys
 import time
-from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -140,6 +141,14 @@ def main(argv: list[str] | None = None) -> int:
         if mode:
             p.add_argument("--mode", choices=[m.value for m in Mode], default="paper")
 
+    def order_args(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--symbol", required=True)
+        p.add_argument("--side", choices=["buy", "sell"], required=True)
+        p.add_argument("--qty", required=True)
+        p.add_argument("--stop", help="stop-loss price (required for buy)")
+        p.add_argument("--limit-price", help="limit price (default: market)")
+        p.add_argument("--target", help="take-profit price (recorded, part of the reviewed order; not sent)")
+
     def kronos_args(p: argparse.ArgumentParser) -> None:
         p.add_argument("--kronos-repo", help="checkout of shiyu-coder/Kronos @ 67b630e (forecast confirm)")
         p.add_argument("--kronos-model", default="NeoQuasar/Kronos-small")
@@ -227,15 +236,24 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("trade", help="Send one proposal through risk -> gate -> order")
     ex_args(p, mode=True)
-    p.add_argument("--symbol", required=True)
-    p.add_argument("--side", choices=["buy", "sell"], required=True)
-    p.add_argument("--qty", required=True)
-    p.add_argument("--stop", help="stop-loss price (required for buy)")
-    p.add_argument("--limit-price", help="limit price (default: market)")
+    order_args(p)
     p.add_argument("--limits", required=True)
     p.add_argument("--cash", default="1000", help="paper cash")
     p.add_argument("--journal", default=str(STATE_DIR / "journal.jsonl"))
     p.add_argument("--approvals", default=str(STATE_DIR / "approvals"), help="hitlwright dir for live approvals")
+
+    p.add_argument(
+        "--require-review",
+        action="store_true",
+        help="refuse unless this exact order passed `risk-check` today, with the same limits",
+    )
+
+    p = sub.add_parser("risk-check", help="Review one exact order against the limits and journal it; sends nothing")
+    ex_args(p)
+    order_args(p)
+    p.add_argument("--mark", help="reference price (default: the public last price)")
+    p.add_argument("--limits", required=True)
+    p.add_argument("--journal", default=str(STATE_DIR / "journal.jsonl"))
 
     p = sub.add_parser("gate", help="Show which locks are open for a mode")
     p.add_argument("--mode", choices=[m.value for m in Mode], default="live")
@@ -330,6 +348,19 @@ def main(argv: list[str] | None = None) -> int:
     except (ExchangeError, ExecutionBlocked, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
+
+
+def _order_proposal(args: argparse.Namespace) -> TradeProposal:
+    return TradeProposal(
+        args.symbol.upper(),
+        args.side,
+        dec(args.qty),
+        stop_loss=dec(args.stop) if args.stop else None,
+        entry_price=dec(args.limit_price) if args.limit_price else None,
+        take_profit=dec(args.target) if args.target else None,
+        rationale="manual (cli)",
+        proposer="cli",
+    )
 
 
 def _sma_factory(fast: int, slow: int) -> Any:
@@ -538,7 +569,26 @@ def _run(args: argparse.Namespace) -> int:
         )
         return 0 if check.safe_for_trading else 1
 
+    if args.cmd == "risk-check":
+        from .risk_pass import record_review
+
+        proposal = _order_proposal(args)
+        mark = dec(args.mark) if args.mark else make_exchange(args.exchange, Mode.PAPER).ticker(args.symbol).last
+        verdict = record_review(proposal, mark_price=mark, limits=_limits(args.limits), journal=Journal(args.journal))[
+            "assessment"
+        ]
+        _print({k: verdict[k] for k in ("approved", "reasons", "price", "loss_at_stop", "fingerprint", "valid_on")})
+        return 0 if verdict["approved"] else 1
+
     if args.cmd == "trade":
+        proposal = _order_proposal(args)
+        if args.require_review:
+            from .risk_pass import find_pass
+
+            covered, why = find_pass(proposal, limits=_limits(args.limits), journal=Journal(args.journal))
+            if not covered:
+                _print({"status": "blocked", "proposal_id": proposal.id, "reasons": ["no_valid_review", why]})
+                return 1
         mode = Mode(args.mode)
         exchange = make_exchange(args.exchange, mode)
         trader = Trader(
@@ -551,15 +601,6 @@ def _run(args: argparse.Namespace) -> int:
         )
         if mode is not Mode.PAPER:
             trader.verify_key()
-        proposal = TradeProposal(
-            args.symbol.upper(),
-            args.side,
-            Decimal(args.qty),
-            stop_loss=Decimal(args.stop) if args.stop else None,
-            entry_price=Decimal(args.limit_price) if args.limit_price else None,
-            rationale="manual (cli)",
-            proposer="cli",
-        )
         out = trader.submit(proposal)
         _print(
             {

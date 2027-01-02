@@ -80,7 +80,7 @@ capabilities:
     runs:
       - {doc: *close27, anchor: "| F2 | F2 | **PASS** | estado paused_human_gate; passos concluídos: research"}
       - {doc: *close27, anchor: "\"tool\": \"fetch_url\""}
-    lacunas: [F2-DISC-1, TRADER-RISK-1]
+    lacunas: [F2-DISC-1]
 
   - id: custos
     name: Custos e limites

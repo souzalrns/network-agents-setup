@@ -8,7 +8,8 @@ from economia_trader.safety import ENV_ALLOW_TESTNET, ENV_KILL, ENV_LIVE, LIVE_A
 
 def _pair(approved=True):
     intent = OrderIntent("BTCUSDT", "buy", D("0.001"), proposal_id="p1")
-    a = RiskAssessment("p1", approved, () if approved else ("x",), D(50000), D(50), D(1))
+    reasons = () if approved else ("x",)
+    a = RiskAssessment("p1", approved, reasons, D(50000), D(50), D(1), fingerprint=intent.fingerprint)
     return intent, a
 
 
