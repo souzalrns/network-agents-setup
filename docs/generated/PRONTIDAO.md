@@ -11,7 +11,7 @@
 | Aprovação humana | Acção protegida bloqueada até existir aprovação válida | **PROVADA**, com lacunas | 5 | 2 | COM-1 (EM CURSO, Média), A13 (ABERTO, Média), OFFICE-A4 (BLOQUEADO, Média) |
 | Recuperação | Retoma sem repetir indevidamente acções externas | **PROVADA** | 5 | 1 | — |
 | Conhecimento | Resposta com fontes identificáveis e contexto correcto | **PROVADA**, com lacunas | 4 | 2 | F3b-VAL-1 (ABERTO, Média), F6 (EM CURSO, Média) |
-| Ferramentas | Selecção e execução dentro das permissões autorizadas | **PROVADA**, com lacunas | 5 | 2 | F2-DISC-1 (ABERTO, Baixa), TRADER-RISK-1 (ABERTO, Baixa) |
+| Ferramentas | Selecção e execução dentro das permissões autorizadas | **PROVADA**, com lacunas | 5 | 2 | F2-DISC-1 (ABERTO, Baixa) |
 | Custos e limites | Limites aplicados e consumo registado | **PROVADA**, com lacunas | 4 | 1 | T-004 (ABERTO, Média) |
 | Observabilidade | Reconstrução da execução através dos eventos | **PROVADA**, com lacunas | 4 | 1 | OFFICE-A2 (ABERTO, Média), RUNNER-WHY-1 (ABERTO, Baixa) |
 | MCP | Integração real com autenticação e comportamento seguro em caso de falha | **PROVADA**, com lacunas | 3 | 1 | F0.6 (EM CURSO, Média), AU-25 (ABERTO, Baixa), S-003 (BLOQUEADO, Baixa), W-010 (ABERTO, Baixa) |
