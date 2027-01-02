@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased, incubating)
 
+- `economia-trader simulate` (`simulate.py`): one trade idea played 10,000 times on blocks of the symbol's own past
+  moves, trend removed, after fees and slippage; odds of target / stop / neither, worst cases and losing streaks.
+  Paper only. Ideas from two MIT "day-trader-skill" packs (see NOTICE); own implementation.
 - Look-ahead check (`lookahead.py`, on by default in `backtest`): replays the run with an invented future after
   up to 16 cuts, two futures each, and reports `pass` / `leak` / `not_repeatable` / `inconclusive`; a leak exits
   with code 3. Paper only, no network. Idea from Risk-Aware Trading Agents (MIT); own implementation.
