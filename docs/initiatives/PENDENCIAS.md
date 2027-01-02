@@ -5,10 +5,10 @@
 > **Histórico** (notas de sessão, §7 histórico, §8 contradições, decisões já tomadas do §10, §11 aliases e §12 limites): [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md). Este ficheiro guarda só o que está vivo.
 >
 > **Contagens** (geradas: `cd runner && python -m plan_runner.pendencias --fix`; o CI falha se divergirem):
-> - **139 itens vivos** (§4): ABERTO 95, EM CURSO 15, BLOQUEADO 29;
+> - **141 itens vivos** (§4): ABERTO 96, EM CURSO 16, BLOQUEADO 29;
 > - **159 linhas de histórico** (no histórico, §7): 137 fechadas, 22 obsoletas;
 > - **44 contradições resolvidas** (no histórico, §8);
-> - **98 decisões** A/B/C: 96 tomadas (no histórico, §10) e **2 por decidir** (§10 abaixo).
+> - **102 decisões** A/B/C: 97 tomadas (no histórico, §10) e **5 por decidir** (§10 abaixo).
 
 ## 0. Como usar este documento
 
@@ -86,7 +86,7 @@
 | AU-, EX-, INIT-, SEC-, B*, A*, G*, H*, I*, J*, P*, U* | Séries antigas | Mantêm-se quando são únicas; quando colidem, a linha usa um ID novo e cita o antigo na coluna "IDs antigos" |
 
 
-## 4. Tabela única (139 itens vivos)
+## 4. Tabela única (141 itens vivos)
 
 Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → backlog (G/H/I).
 
@@ -148,6 +148,8 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 | M-014 | Contrato de driver por provedor com fluxo único de eventos para o hub multi-IA (Claude, GPT, Grok), com um adaptador por IA e erro isolado (um driver em falha não derruba os outros). Referência: OpenMausBot (`server/drivers/`, `server/contracts.ts`). Hoje o conselho externo (M-011) troca ficheiros por MCP, o que é barato e auditável mas não é tempo real | FALTA-DECIDIR | ABERTO | AMBOS | Baixa | Decisão §10 P-97. Regra: nada pago, sem chave de API no repo | README e visão geral do OpenMausBot (lidos a 2026-12-07, não o código); `docs/ops/COUNCIL.md`; `runner/plan_runner/council_providers.py` | — | NÃO VERIFICADO |
 | M-015 | Canal Telegram no gateway multi-plataforma (o utilizador conversa com o orquestrador pelo telemóvel). Só o adaptador, sem lógica de domínio; lista de utilizadores permitidos obrigatória; token do bot fora do repo. Referência: OpenClaw (canal Telegram) e OpenMausBot (app de acompanhamento) | FALTA-CONSTRUIR | ABERTO | AMBOS | Média | Decisão §10 P-98; o DEV cria o bot (token) e antes de operar vale o teste de intrusão profissional | `docs/architecture/multi-platform/adapters.md` (checklist por adapter) e `ARCHITECTURE.md`; docs do OpenClaw (Telegram: só token de bot, sem plugin) | — | NÃO VERIFICADO |
 | M-016 | Aprovação em lote ou confiança temporária no HITL, para evitar dezenas de cartões bloqueantes em tarefas longas (fraqueza apontada à aprovação por ação do OpenMausBot) | FALTA-CONSTRUIR | BLOQUEADO | CLAUDE | Baixa | Fases A.3 (lado TypeScript) e A.4 (fim-a-fim) do HITL por fechar | `docs/architecture/hitl/README.md`; análise técnica de terceiros sobre o OpenMausBot (não verificada) | — | NÃO VERIFICADO |
+| E-005 | Vertical editorial (`verticals/editorial`): redacção, site público, radar de fontes, 4 agentes jornalísticos e distribuição sobre a plataforma, com a marca na configuração (primeira publicação: a de `agent-network-mcp/publications/`) e os dados isolados por publicação (RLS FORCE no Postgres) | FALTA-LIGAR | EM CURSO | AMBOS | Alta | DEV: teste a correr em Vercel Hobby + Neon Free (`editorial-teste`, preparação automática no build); base de dados decidida (P-102 = A, Neon gratuito, 2027-01-01); decidir P-99 a P-101, domínio próprio e voltar a ligar a protecção do Vercel ou usar só o domínio; credenciais do Postiz para o primeiro envio real em rascunho; registo da publicação na ERC antes de `public_launch` | 2026-11-17: feito no branch `claude/bode-editorial-planning-0k7bem`, integrado em 2027-01-01. Revisão técnica executada (D1, D5, D6, D7 = A, decididas pelo maestro a 2026-11-17): integridade da aprovação presa ao conteúdo (`db/migrations/0003_integrity.sql`; contornos R1 a R8 com regressão em `tests/integrity.test.ts`, 14 falham sem a 0003), rascunhos no servidor com autosave, conflitos e versões com comparação e restauro (`0004_drafts.sql`, `src/lib/drafts.ts`, `tests/drafts.test.ts`), atividade, filtros e paginação, validação da sementeira (`db/validate-seed.mjs`), editor com barra de formatação, figuras com crédito e pré-visualização fiel, quadro de pautas com movimentação segura, menu móvel em `<dialog>`. Operação sem serviços externos (2026-11-21): link de recuperação de uso único gerado pela direção, biblioteca de média na própria base, newsletter com consentimento RGPD e exportação, cópia de segurança JSON (`0007_reset_media_newsletter.sql`); revisão de código com 10 achados corrigidos (`0006`). Testes: 127 vitest contra Postgres 16; e2e numa base própria (`npm run test:e2e`): fluxo 30/30, telemóvel 12/12, editor com duas pessoas 19/19, quadro 9/9, operação 14/14; redação instalável como PWA (2026-12-31, aprovada pelo maestro; o site público fica para o domínio próprio), e2e 14/14; build de produção Next.js 16 sem erros. Entrada da direção pelo Command com bilhete de uso único (`tests/command.test.ts`), cópia diária automática e reposição provada de ida e volta (`src/lib/backup-auto.ts`, `db/restore.mjs`, `tests/backup.test.ts`), 2027-01-01 | — | VERIFICADO |
+| E-006 | Dívida D7: os 4 agentes editoriais correm dentro da vertical (`verticals/editorial/src/lib/agents`, orçamento e modelo próprios); as entradas `agents/editorial/*.agent.md` e a área `editorial` do router são só declarativas. Integrar a execução no motor universal (runner) sem perder as regras da vertical (só propõem; nunca aprovam, publicam nem lêem fontes protegidas) | FALTA-CONSTRUIR | ABERTO | CLAUDE | Baixa | E-005 em produção primeiro (decisão D7 = A, 2026-11-17: manter na vertical e registar a dívida para P2) | `verticals/editorial/src/lib/agents/`; `agents/editorial/`; `config/areas.yaml` (área `editorial`) | — | VERIFICADO |
 | L4-1b | Teste real mínimo da L4 pela CLI (`remember` → `recall` → `promote` → `recall` → `forget`) | FALTA-TESTE | ABERTO | DEV | Média | `DATABASE_URL` | O:196; E:783; P §6 #9 | — | VERIFICADO |
 | L4-2 | Spike comparativo do mem0 (só padrões, não substitui a L4) | FALTA-DECIDIR | ABERTO | AMBOS | Baixa | Era "depois do F3" (E §9.2): o F3 só tem estacionados, por isso pode avançar. Só padrões do mem0, sem substituir a L4 (D3; revisão do EXECUTION-PLAN, 2026-10-07) | O:197; E:789 | J11 | VERIFICADO |
 | L4-3 | Ligar o MCP de produção à L4 | FALTA-LIGAR | ABERTO | AMBOS | Média | Era "depois do F5" (E §9.2): o F5 fechou a 2026-10-06, por isso pode avançar. Verificar o impacto no conector do Claude.ai, hoje sem tools (F0.6) (revisão do EXECUTION-PLAN, 2026-10-07) | O:198 | — | VERIFICADO |
@@ -323,9 +325,9 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 
 | Dono | N.º | IDs |
 |---|---:|---|
-| CLAUDE | 26 | F1b, F2-DISC-1, SEC-SCA-2, AUDITRON-1, AUDITRON-2, PLANWRIGHT-1, PLANWRIGHT-2, W-003, W-010, EX-B7, AU-22b, M-007, M-016, F3c-DESIGN-1, ING-008, ING-009, R-007, SKILL-SCOUT-2, S-006, AU-11b, RUNNER-WHY-1, TRADER-SIM-1, TRADER-RISK-1, OFFICE-A3, OFFICE-3D-1, COM-1 |
+| CLAUDE | 27 | F1b, F2-DISC-1, SEC-SCA-2, AUDITRON-1, AUDITRON-2, PLANWRIGHT-1, PLANWRIGHT-2, W-003, W-010, EX-B7, AU-22b, M-007, M-016, E-006, F3c-DESIGN-1, ING-008, ING-009, R-007, SKILL-SCOUT-2, S-006, AU-11b, RUNNER-WHY-1, TRADER-SIM-1, TRADER-RISK-1, OFFICE-A3, OFFICE-3D-1, COM-1 |
 | DEV | 67 | F0.6, F0.12, S27, S19, S21, S28, S32, A12, A13, A19, A22, EX-C3, EX-C4, AU-25, T-003, W-001, W-004, M-005, L4-1b, L4-4, Q-001, E-001, M7, G6, E15, FLAKE-1, G1.2, G1.3, G1.4, G1.6, G1.7, G1.8, G1.9, G1.10, G1.11, G1.12, G1.13, G1.14, G2.3, G2.4, G3.1, G3.2, G3.3, G4.1, G4.2, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-004, T-005, S-003, F3b-VAL-1, ING-010, ING-011, GOV-PRIV-2, S-005 |
-| AMBOS | 46 | F3, F6, R-001, AU-44, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, B2b, B2c, A9, B16, B1-bis-C, T-001, T-002, M-001, M-002, M-003, M-004, M-006, M-011, M-013, M-014, M-015, L4-2, L4-3, Q-002, E-002, AU-36, INIT-093, G1.1, G2.1, S-004, F3-MCP-1, E-004, R-008, R-009, R-010, SKILL-EXT-1, SKILL-SCOUT-3, GOV-42001-1, GOV-RET-2, ING-012, OFFICE-A2, OFFICE-A4, OFFICE-VOZ-1 |
+| AMBOS | 47 | F3, F6, R-001, AU-44, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, B2b, B2c, A9, B16, B1-bis-C, T-001, T-002, M-001, M-002, M-003, M-004, M-006, M-011, M-013, M-014, M-015, E-005, L4-2, L4-3, Q-002, E-002, AU-36, INIT-093, G1.1, G2.1, S-004, F3-MCP-1, E-004, R-008, R-009, R-010, SKILL-EXT-1, SKILL-SCOUT-3, GOV-42001-1, GOV-RET-2, ING-012, OFFICE-A2, OFFICE-A4, OFFICE-VOZ-1 |
 
 **Só do DEV, sem código** (refeito na revisão de 2026-10-07; a lista anterior citava merges e SELECTs já feitos):
 - **GOV-PRIV-2** (opcional): reescrever o histórico do MCP para tirar a transcrição antiga;
@@ -345,11 +347,11 @@ Ordenada por grupo: F → R → S → C → T → W → M/L4/Q → E → H → b
 | Sev | N.º | IDs |
 |---|---:|---|
 | Crítica | 0 |  |
-| Alta | 10 | F3, G1.1, G1.3, G1.4, G1.7, G1.11, G1.14, G2.1, G2.3, G2.4 |
+| Alta | 11 | F3, E-005, G1.1, G1.3, G1.4, G1.7, G1.11, G1.14, G2.1, G2.3, G2.4 |
 | Média | 55 | F0.6, F6, AU-44, S27, S19, S32, AUDITRON-1, PLANWRIGHT-1, B2b, B2c, A9, A13, A22, EX-C3, EX-C4, B1-bis-C, W-001, W-004, EX-B7, M-001, M-002, M-005, M-006, M-007, M-011, M-013, M-015, L4-1b, L4-3, Q-001, Q-002, E-001, E-002, AU-36, M7, INIT-093, FLAKE-1, G1.2, G1.8, G1.9, G4.1, G4.2, T-004, S-004, F3-MCP-1, F3b-VAL-1, ING-009, R-010, SKILL-SCOUT-2, GOV-42001-1, S-006, OFFICE-A2, OFFICE-A3, OFFICE-A4, COM-1 |
-| Baixa | 74 | F0.12, F1b, F2-DISC-1, R-001, S21, S28, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, SEC-SCA-2, AUDITRON-2, PLANWRIGHT-2, A12, A19, B16, AU-25, T-001, T-002, T-003, W-003, W-010, AU-22b, M-003, M-004, M-014, M-016, L4-2, L4-4, G6, E15, G1.6, G1.10, G1.12, G1.13, G3.1, G3.2, G3.3, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-005, S-003, F3c-DESIGN-1, E-004, ING-008, ING-010, ING-011, R-007, R-008, R-009, SKILL-EXT-1, SKILL-SCOUT-3, GOV-RET-2, GOV-PRIV-2, S-005, AU-11b, ING-012, RUNNER-WHY-1, TRADER-SIM-1, TRADER-RISK-1, OFFICE-3D-1, OFFICE-VOZ-1 |
+| Baixa | 75 | F0.12, F1b, F2-DISC-1, R-001, S21, S28, SEC-3, SEC-STRIX-1, SEC-SUITE-1, SEC-LLMRT-1, SEC-SCA-2, AUDITRON-2, PLANWRIGHT-2, A12, A19, B16, AU-25, T-001, T-002, T-003, W-003, W-010, AU-22b, M-003, M-004, M-014, M-016, E-006, L4-2, L4-4, G6, E15, G1.6, G1.10, G1.12, G1.13, G3.1, G3.2, G3.3, H1, H2, H3, H4, I1, I2, I3, I4, I5, I6, I7, I9, I10, I11, T-005, S-003, F3c-DESIGN-1, E-004, ING-008, ING-010, ING-011, R-007, R-008, R-009, SKILL-EXT-1, SKILL-SCOUT-3, GOV-RET-2, GOV-PRIV-2, S-005, AU-11b, ING-012, RUNNER-WHY-1, TRADER-SIM-1, TRADER-RISK-1, OFFICE-3D-1, OFFICE-VOZ-1 |
 
-**Por estado:** ABERTO 95 · EM CURSO 15 · BLOQUEADO 29.
+**Por estado:** ABERTO 96 · EM CURSO 16 · BLOQUEADO 29.
 **NÃO VERIFICADO (7):** S27, A22, T-003, M-013, M-014, M-015, M-016.
 
 ## 7. Histórico (159 linhas: 137 FECHADO, 22 OBSOLETO)
@@ -382,8 +384,11 @@ Movido para [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md) (H-01, 2026-1
 |---|---|---|---|---|---|
 | P-97 | M-014: contrato de driver por provedor para o hub multi-IA | **A:** ADR curto com o contrato de evento e de driver (só documento, custo zero) | **B:** implementar já os drivers (Claude, GPT, Grok) | **C:** descartar e manter a troca de ficheiros do conselho (M-011) | **A (RECOMENDADA):** o M-011 já funciona e custa zero; o contrato escrito evita refazer quando o hub avançar, sem gastar tokens nem criar código sem uso. Evidência: `runner/tests/test_council_external.py` |
 | P-98 | M-015: primeiro canal móvel do orquestrador | **A:** Telegram, com lista de utilizadores permitidos, atrás de uma flag desligada por omissão | **B:** só a Web UI e adiar o móvel | **C:** WhatsApp (QR e mais estado em disco) | **A (RECOMENDADA):** gratuito, só precisa de um token de bot e já tem desenho em `docs/architecture/multi-platform/adapters.md`; o WhatsApp guarda mais estado e é menos adequado a um repo público |
+| P-99 | Domínios da área `editorial` na allowlist da web do runner (`config/web-allowlist.yaml`, hoje vazia) | **Fontes primárias e institucionais: ine.pt, pordata.pt, dre.pt, diariodarepublica.pt, parlamento.pt, base.gov.pt, ec.europa.eu, uc.pt, cm-coimbra.pt** | A + comunicação social (publico.pt, observador.pt, rtp.pt…) | Manter vazia (a vertical usa a sua própria allowlist) | Por decidir. **Recomendada: A**: os agentes de investigação precisam de fontes primárias e a regra do jornal é preferi-las; a comunicação social entra pelo radar, que só guarda título e excerto. Evidência: `verticals/editorial/src/lib/agents/research.ts` (fontes primárias por consultar) |
+| P-100 | Afirmações criadas pelo agente de verificação contam como «no artigo» (bloqueiam a aprovação)? | **Não: entram fora do artigo; a pessoa confirma quais estão no texto (implementado)** | Sim: todos os números bloqueiam até alguém os verificar | Só as `unconfirmed` | Por decidir. **Recomendada: A**: o agente não mexe na porta de aprovação; o agente de edição continua a assinalar rumores no texto. Evidência: `verticals/editorial/src/lib/agents/factcheck.ts`; `tests/agents.test.ts` («cria só afirmações pendentes») |
+| P-101 | Lista inicial de feeds do radar (21 candidatos não verificados: o proxy desta sessão recusou todos os domínios) | **Uma pessoa com internet corre o `curl` documentado em `config/radar-sources.example.json` e passa os que respondem para `sources`** | Alargar a rede do ambiente da sessão e verificar aqui | Lançar sem fontes e a edição acrescenta-as na página Radar | Por decidir. **Recomendada: A**: é a única forma de cumprir «verificar antes de incluir» sem alargar a rede do ambiente. Evidência: `verticals/editorial/config/radar-sources.example.json` (`unverified`) |
 
-> As 96 decisões já tomadas estão em [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md) §10. Aqui ficam só as que estão **por decidir**.
+> As 97 decisões já tomadas estão em [`PENDENCIAS-HISTORICO.md`](./PENDENCIAS-HISTORICO.md) §10. Aqui ficam só as que estão **por decidir**.
 
 ## 11. Índice de aliases (ID antigo → onde está agora)
 
