@@ -8,6 +8,8 @@
     economia-trader grid     --exchange bybit --config grid.json --limits limits.json --once   # paper
     economia-trader tune     --exchange bybit --symbol BTCUSDT --interval 1h --limit 1000 --limits limits.json \\
                              --space tune.grid.json --out grid.tuned.json   # walk-forward, nothing traded
+    economia-trader simulate --exchange bybit --symbol BTCUSDT --interval 1h --limits limits.json \\
+                             [--entry E --stop S --target T]   # one trade idea, 10,000 times; nothing traded
     economia-trader check-key --exchange bybit --mode testnet          # needs <EX>_API_KEY/SECRET
     economia-trader trade    --exchange bybit --mode paper --symbol BTCUSDT --side buy --qty 0.001 \\
                              --stop 60000 --limits limits.json
@@ -167,6 +169,21 @@ def main(argv: list[str] | None = None) -> int:
         help="skip the look-ahead check (the run is repeated with an invented future; exit code 3 if it peeks)",
     )
     kronos_args(p)
+
+    p = sub.add_parser("simulate", help="Play one trade idea 10,000 times on past moves (paper); nothing is traded")
+    ex_args(p)
+    p.add_argument("--symbol", required=True)
+    p.add_argument("--interval", choices=INTERVALS, default="1h")
+    p.add_argument("--limit", type=int, default=1000)
+    p.add_argument("--klines-file", help="Use saved klines JSON instead of fetching (reproducible)")
+    p.add_argument("--limits", required=True)
+    p.add_argument("--entry", help="default: the last close")
+    p.add_argument("--stop", help="default: two average ranges below the entry")
+    p.add_argument("--target", help="default: twice the distance to the stop")
+    p.add_argument("--qty", help="default: the largest size the risk limits allow")
+    p.add_argument("--horizon", type=int, default=24, help="bars until the trade is closed anyway")
+    p.add_argument("--runs", type=int, default=10_000)
+    p.add_argument("--seed", type=int, default=0, help="same seed, same result: use it to compare two ideas")
 
     p = sub.add_parser("tune", help="Walk-forward parameter search on history (paper); nothing is traded")
     ex_args(p)
@@ -396,6 +413,29 @@ def _run(args: argparse.Namespace) -> int:
         cmp = compare_summaries(base, test)
         _print({"bars": len(bars), "sem_previsao": base, "com_previsao": test, "comparacao": cmp, "lookahead": look})
         return peeked
+
+    if args.cmd == "simulate":
+        from .simulate import simulate_trade
+
+        if args.klines_file:
+            raw = json.loads(Path(args.klines_file).read_text(encoding="utf-8"))
+            bars = [Kline(int(r[0]), dec(r[1]), dec(r[2]), dec(r[3]), dec(r[4]), dec(r[5])) for r in raw]
+        else:
+            bars = make_exchange(args.exchange, Mode.PAPER).klines(args.symbol, args.interval, args.limit)
+        result = simulate_trade(
+            bars,
+            symbol=args.symbol,
+            limits=_limits(args.limits),
+            entry=args.entry,
+            stop=args.stop,
+            target=args.target,
+            qty=args.qty,
+            horizon=args.horizon,
+            runs=args.runs,
+            seed=args.seed,
+        )
+        _print({"interval": args.interval, **result})
+        return 0
 
     if args.cmd == "tune":
         from .tune import walk_forward
