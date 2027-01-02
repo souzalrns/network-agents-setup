@@ -101,13 +101,14 @@
 > - `docs/architecture/EXECUTION-PLAN.md` (E): continua a ser o **plano** (o que fazer e porquê); só o seu estado passa para aqui.
 >
 
-## 7. Histórico (158 linhas: 136 FECHADO, 22 OBSOLETO)
+## 7. Histórico (159 linhas: 137 FECHADO, 22 OBSOLETO)
 
 Mais recente primeiro. Uma linha pode agrupar IDs fechados pelo mesmo PR ou decisão (separados por `/`). Às 4 colunas pedidas acrescentam-se 2 (`Estado final` e `Nota`).
 
 
 | ID | Título | Fechado em | PR / evidência | Estado final | Nota |
 |---|---|---|---|---|---|
+| TRADER-LOOK-1 | economia-trader: verificação de look-ahead no `backtest` (repete a simulação com um futuro inventado depois de vários cortes; se a decisão anterior ao corte mudar, a estratégia usa dados do futuro e o comando sai com código 3) | 2027-01-02 | `oss/economia-trader/src/economia_trader/lookahead.py`, `tests/test_lookahead.py` (15 testes) | FECHADO | Só simulação, nunca live. Ideia do Risk-Aware Trading Agents (MIT, `41d15cb`), sem código copiado. Limites: não vê dados que não venham das barras; com `--forecast` só verifica a estratégia base; o `tune` ainda não a corre |
 | GOV-LOCAL-1 | Contrato local mínimo de governança (P-93 = B): política allow/approve/deny, grafo de delegação, recibos com hash encadeado; nos motores nativo e LangGraph; `enforce` por omissão; os 3 módulos MOCK de `packages/core` (Security, Compliance, Data) corrigidos | 2026-11-26 | #331, #332; `runner/tests/test_governance_local.py`, `tests/unit/{Security,Compliance,Data}*.test.ts` | FECHADO | Limite conhecido: sem âncora externa, quem escreve na pasta refaz a cadeia (ver `GOVERNANCE.md` §9). AGT/Cedar/AgentMesh ficam como adaptadores opcionais futuros, sem item vivo |
 | LOCAL-1 | Worker local (`--worker local`): corre os passos num servidor compatível com a API OpenAI (Ollama, llama.cpp, LM Studio, vLLM), sem chave paga e sem sair da máquina; custo 0 (tecto de USD não se aplica) | 2026-11-26 | `runner/plan_runner/local_worker.py`, `runner/tests/test_local_worker.py`, `docs/ops/LOCAL-WORKER.md` | FECHADO | Testado com servidor falso em HTTP real; o teste com um modelo real (Ollama) fica para quando o maestro estiver no computador. Perfil SQLite/ficheiros e `pyproject` mínimo seguem nos passos s2b e s3 do plano `setup-estrutura-2` |
 | PKG-1 | `pyproject.toml` mínimo com extras: o núcleo instala 6 pacotes (cerca de 23 MB, medido em ambiente limpo); `mcp`, `psycopg`, `langgraph`, `groundwright` e `fetchtron` passam a extras opcionais | 2026-11-26 | `pyproject.toml`, `runner/tests/test_pyproject.py`, `runner/plan_runner/mcp_knowledge.py` | FECHADO | `requirements.txt` continua a ser a lista completa para o CI; o teste garante que os dois não divergem |
